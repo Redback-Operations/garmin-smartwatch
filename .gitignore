@@ -234,3 +234,4 @@ bin/mir/source/GarminApp.mir
 
 # Garmin generated build files
 bin/
+.DS_Store
