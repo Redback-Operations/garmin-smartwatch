@@ -1,3 +1,4 @@
+import RunningAssistant from "../components/RunningAssistant";
 import { useParams } from "react-router-dom";
 import CadenceChart from "../components/CadenceChart";
 import sampleRun1 from "../../sample-data/R001_run1.json";
@@ -159,6 +160,27 @@ export default function RunDetail() {
       </section>
 
       <CadenceChart data={cadenceData} />
+
+
+      <RunningAssistant
+
+        key={id}
+
+        metrics={{
+
+          distanceKm: run.distance_m / 1000,
+
+          durationSeconds: run.duration_s,
+
+          averageCadence: run.avg_cadence_spm ?? null,
+
+          averageHeartRate: run.avg_heart_rate ?? null,
+
+        }}
+
+      />
+
+
 
       <div className="run-columns">
         <section className="run-card">

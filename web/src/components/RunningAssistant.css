@@ -1,0 +1,87 @@
+
+.running-assistant {
+
+    gap: 16px;
+
+}
+
+.running-assistant label {
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+}
+
+.running-assistant textarea {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    border: 1px solid var(--run-line);
+
+    border-radius: 8px;
+
+    background: var(--run-surface);
+
+    color: var(--run-fg);
+
+    font: inherit;
+
+    resize: vertical;
+
+}
+
+.running-assistant button {
+
+    align-self: flex-start;
+
+    background: #2563eb;
+
+    color: white;
+
+    padding: 12px 20px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+}
+
+.running-assistant button:hover {
+
+    background: #1d4ed8;
+
+}
+
+.running-assistant button:disabled {
+
+    opacity: 0.6;
+
+    cursor: not-allowed;
+
+}
+
+.assistant-response {
+
+    padding: 16px;
+
+    border: 1px solid var(--run-line);
+
+    border-radius: 8px;
+
+    line-height: 1.6;
+
+    white-space: pre-wrap;
+
+    overflow-wrap: anywhere;
+
+}
+
