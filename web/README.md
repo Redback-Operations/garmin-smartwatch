@@ -73,3 +73,9 @@ export default defineConfig([
 ])
 
 ```
+
+## Upload page
+
+The `/upload` page lets a coach enter a runner ID and select a `.fit` activity
+file. It currently confirms the file and runner are ready; file transfer is not
+available until an upload service is connected.
