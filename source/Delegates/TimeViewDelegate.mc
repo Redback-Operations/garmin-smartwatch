@@ -42,8 +42,13 @@ class TimeViewDelegate extends WatchUi.BehaviorDelegate {
 
 function pushSettingsView() as Void {
     var settingsView = new SettingsView();
-    var settingsDelegate = new SettingsDelegate();
-    WatchUi.pushView(settingsView, settingsDelegate, WatchUi.SLIDE_LEFT);
+    var settingsDelegate = new SettingsMenuDelegate(settingsView);
+
+    WatchUi.pushView(
+        settingsView,
+        settingsDelegate,
+        WatchUi.SLIDE_LEFT
+    );
 }
 
 
