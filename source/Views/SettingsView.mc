@@ -30,6 +30,15 @@ class SettingsView extends WatchUi.View {
         var screenW = dc.getWidth();
         var screenH = dc.getHeight();
         var centerX = screenW / 2;
+        var isCompact = dc.getWidth() < 300;
+
+        var titleFont = isCompact
+            ? Graphics.FONT_SMALL
+            : Graphics.FONT_MEDIUM;
+
+        var itemFont = isCompact
+            ? Graphics.FONT_XTINY
+            : Graphics.FONT_SMALL;
 
         // Settings title
         dc.setColor(
@@ -40,7 +49,7 @@ class SettingsView extends WatchUi.View {
         dc.drawText(
             centerX,
             (screenH * 0.20).toNumber(),
-            Graphics.FONT_MEDIUM,
+            titleFont,
             "Settings",
             Graphics.TEXT_JUSTIFY_CENTER
         );
@@ -50,7 +59,9 @@ class SettingsView extends WatchUi.View {
 
         var textX = (screenW * 0.25).toNumber();
         var startY = (screenH * 0.36).toNumber();
-        var rowGap = (screenH * 0.14).toNumber();
+        var rowGap = isCompact
+            ? (screenH * 0.12).toNumber()
+            : (screenH * 0.14).toNumber();
 
         for (var i = 0; i < 3; i++) {
 
@@ -82,12 +93,12 @@ class SettingsView extends WatchUi.View {
             );
 
             dc.drawText(
-                textX,
-                rowY,
-                Graphics.FONT_SMALL,
-                _options[index],
-                Graphics.TEXT_JUSTIFY_LEFT
-            );
+                 textX,
+                 rowY,
+                 itemFont,
+                 _options[index],
+                  Graphics.TEXT_JUSTIFY_LEFT
+         );
         }
 
         // Footer instruction

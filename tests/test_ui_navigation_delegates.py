@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DELEGATES = ROOT / "source" / "Delegates"
 SETTINGS = DELEGATES / "SettingsDelegates"
 SETTINGS_RING = SETTINGS / "SettingsMenuDelegates"
+VIEWS = ROOT / "source" / "Views"
 
 
 def source(path):
@@ -25,7 +26,9 @@ class UiNavigationDelegateTests(unittest.TestCase):
         text = source(DELEGATES / "SimpleViewDelegate.mc")
 
         settings = method(text, "pushSettingsView", "setMenuActive")
-        self.assertIn("WatchUi.pushView(new SettingsView()", settings)
+        self.assertIn("var settingsView = new SettingsView();", settings)
+        self.assertIn("WatchUi.pushView(", settings)
+        self.assertIn("new SettingsMenuDelegate(settingsView)", settings)
         self.assertNotIn("WatchUi.switchToView", settings)
 
         on_back = method(text, "onBack")
@@ -114,64 +117,79 @@ class UiNavigationDelegateTests(unittest.TestCase):
     def test_settings_entry_is_stacked_and_back_unstacks_it(self):
         text = source(SETTINGS / "SettingsMenuDelegate.mc")
 
-        self.assertIn("WatchUi.popView(WatchUi.SLIDE_DOWN)", method(text, "onBack", "onSelect"))
-        for name, next_name in (
-            ("onSelect", "onNextPage"),
-            ("onNextPage", "onPreviousPage"),
-        ):
-            self.assertIn("WatchUi.pushView", method(text, name, next_name))
-        self.assertIn("WatchUi.pushView", method(text, "onPreviousPage"))
+        on_back = method(text, "onBack", "onNextPage")
+        self.assertIn("WatchUi.popView(WatchUi.SLIDE_DOWN)", on_back)
+        self.assertIn("return true;", on_back)
 
-    def test_settings_ring_replaces_cards_instead_of_growing_stack(self):
-        cases = (
-            ("CadenceSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage"),
-            ("CadenceSettingsMenuDelegate.mc", "onPreviousPage", None),
-            ("ProfileSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage"),
-            ("ProfileSettingsMenuDelegate.mc", "onPreviousPage", "pushProfileMenu"),
-            ("PostFeedbackSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage"),
-            ("PostFeedbackSettingsMenuDelegate.mc", "onPreviousPage", None),
-            ("SummarySettingsMenuDelegate.mc", "handleUp", "handleDown"),
-            ("SummarySettingsMenuDelegate.mc", "handleDown", "onKey"),
-            ("BarChartSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage"),
-            ("BarChartSettingsMenuDelegate.mc", "onPreviousPage", "pushBarChartMenu"),
-            ("ResetSettingsDelegate.mc", "handleUp", "handleDown"),
-            ("ResetSettingsDelegate.mc", "handleDown", "onBack"),
+        on_down = method(text, "onNextPage", "onPreviousPage")
+        self.assertIn("_view.moveSelectionDown()", on_down)
+        self.assertIn("return true;", on_down)
+
+        on_up = method(text, "onPreviousPage", "onSelect")
+        self.assertIn("_view.moveSelectionUp()", on_up)
+        self.assertIn("return true;", on_up)
+
+    def test_settings_list_selection_wraps(self):
+        text = source(VIEWS / "SettingsView.mc")
+
+        on_up = method(
+            text, "moveSelectionUp", "moveSelectionDown"
         )
 
-        for filename, name, next_name in cases:
-            with self.subTest(filename=filename, method=name):
-                body = method(source(SETTINGS_RING / filename), name, next_name)
-                self.assertIn("WatchUi.switchToView", body)
+        on_down = method(
+            text, "moveSelectionDown", "getSelectedIndex"
+        )
 
-    def test_settings_ring_has_one_consistent_order(self):
+        self.assertIn(
+            "(_selectedIndex + _options.size() - 1)",
+            on_up
+        )
+        self.assertIn("% _options.size()", on_up)
+        self.assertIn("WatchUi.requestUpdate()", on_up)
+
+        self.assertIn(
+            "(_selectedIndex + 1) % _options.size()",
+            on_down
+        )
+        self.assertIn("WatchUi.requestUpdate()", on_down)
+    def test_settings_list_opens_all_six_options(self):
+        text = source(SETTINGS / "SettingsMenuDelegate.mc")
+        on_select = method(text, "onSelect")
+
+        self.assertIn("_view.getSelectedIndex()", on_select)
+        self.assertIn("switch (selected)", on_select)
+
         routes = (
-            ("CadenceSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage", "ProfileSettingsMenuView"),
-            ("ProfileSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage", "PostFeedbackSettingsView"),
-            ("PostFeedbackSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage", "BarChartSettingsMenuView"),
-            ("BarChartSettingsMenuDelegate.mc", "onNextPage", "onPreviousPage", "SummarySettingsMenuView"),
-            ("SummarySettingsMenuDelegate.mc", "handleDown", "onKey", "ResetSettingsView"),
-            ("ResetSettingsDelegate.mc", "handleDown", "onBack", "CadenceSettingsMenuView"),
+            (0, ("new CadenceTargetView()",
+                 "new CadenceTargetDelegate()",
+                 "WatchUi.pushView(")),
+            (1, ("new ProfileSettingsMenuDelegate()",
+                 "profileDelegate.pushProfileMenu()")),
+            (2, ("new FeedbackSummaryView(true)",
+                 "new PostFeedbackSummaryDelegate()",
+                 "WatchUi.pushView(")),
+            (3, ("new BarChartSettingsMenuDelegate()",
+                 "chartDelegate.pushBarChartMenu()")),
+            (4, ("new SummarySettingsMenuView()",
+                 "summary.openConfirmScreen()",
+                 "new SummarySettingsMenuDelegate(summary)",
+                 "WatchUi.pushView(")),
+            (5, ("new ResetSettingsView()",
+                 "resetView.openConfirmScreen()",
+                 "new ResetSettingsDelegate(resetView)",
+                 "WatchUi.pushView(")),
         )
 
-        for filename, name, next_name, destination in routes:
-            with self.subTest(filename=filename, direction="down"):
-                body = method(source(SETTINGS_RING / filename), name, next_name)
-                self.assertIn(f"new {destination}(", body)
+        for index, expected in routes:
+            with self.subTest(index=index):
+                start = on_select.index(f"case {index}:")
+                end = on_select.index("break;", start)
+                body = on_select[start:end]
 
-        reverse_routes = (
-            ("CadenceSettingsMenuDelegate.mc", "onPreviousPage", None, "ResetSettingsView"),
-            ("ProfileSettingsMenuDelegate.mc", "onPreviousPage", "pushProfileMenu", "CadenceSettingsMenuView"),
-            ("PostFeedbackSettingsMenuDelegate.mc", "onPreviousPage", None, "ProfileSettingsMenuView"),
-            ("BarChartSettingsMenuDelegate.mc", "onPreviousPage", "pushBarChartMenu", "PostFeedbackSettingsView"),
-            ("SummarySettingsMenuDelegate.mc", "handleUp", "handleDown", "BarChartSettingsMenuView"),
-            ("ResetSettingsDelegate.mc", "handleUp", "handleDown", "SummarySettingsMenuView"),
-        )
+                for expression in expected:
+                    self.assertIn(expression, body)
 
-        for filename, name, next_name, destination in reverse_routes:
-            with self.subTest(filename=filename, direction="up"):
-                body = method(source(SETTINGS_RING / filename), name, next_name)
-                self.assertIn(f"new {destination}(", body)
-
+        self.assertIn("return true;", on_select)
     def test_settings_cards_pop_back_to_settings_root(self):
         for filename in (
             "CadenceSettingsMenuDelegate.mc",
@@ -184,8 +202,21 @@ class UiNavigationDelegateTests(unittest.TestCase):
                 self.assertIn("WatchUi.popView(WatchUi.SLIDE_DOWN)", method(text, "onBack", "onSelect"))
 
         summary = source(SETTINGS_RING / "SummarySettingsMenuDelegate.mc")
-        self.assertIn("WatchUi.popView(WatchUi.SLIDE_DOWN)", method(summary, "onBack", "handleUp"))
+        on_back = method(summary, "onBack", "onKey")
 
+        self.assertIn("_view.handleBack()", on_back)
+        self.assertIn("return true;", on_back)
+
+        summary_view_path = next(VIEWS.rglob("SummarySettingsMenuView.mc"))
+        summary_view = source(summary_view_path)
+
+        handle_back = method(
+            summary_view, "handleBack", "drawSummaryOpenScreen"
+        )
+
+        self.assertIn(
+            "WatchUi.popView(WatchUi.SLIDE_RIGHT)", handle_back
+        )
     def test_returning_to_main_screen_does_not_create_another_one(self):
         # WCH-03: each extra SimpleView left on the stack holds 4 bitmaps.
         # After a few saved runs the FR245 ran Out Of Memory on DOWN.
