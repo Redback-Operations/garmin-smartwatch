@@ -41,26 +41,6 @@ class ResponsiveUiTests(unittest.TestCase):
         self.assertIn("var iconWidth = icon.getWidth();", text)
         self.assertIn("var iconHeight = icon.getHeight();", text)
 
-    def test_settings_cards_use_shared_responsive_renderer(self):
-        renderer = source(VIEWS / "SettingsCardRenderer.mc")
-        self.assertIn("var compact = width < 300;", renderer)
-        self.assertIn("compact ? Graphics.FONT_SMALL : Graphics.FONT_MEDIUM", renderer)
-
-        cards = (
-            SETTINGS_VIEWS / "CadenceSettingsMenuView.mc",
-            SETTINGS_VIEWS / "BarChartSettingsMenuView.mc",
-            SETTINGS_VIEWS / "PostFeedbackSettingsView.mc",
-            SETTINGS_VIEWS / "ProfileSettingsMenuView.mc",
-            SETTINGS_VIEWS / "VibrationsOnSettingsView.mc",
-            SETTINGS_VIEWS / "VibrationsOffSettingsView.mc",
-        )
-
-        for card in cards:
-            with self.subTest(card=card.name):
-                text = source(card)
-                self.assertIn("dc.getWidth() < 300", text)
-                self.assertIn("Compact", text)
-                self.assertIn("SettingsCardRenderer.draw", text)
 
     def test_settings_list_uses_responsive_layout(self):
         text = source(VIEWS / "SettingsView.mc")

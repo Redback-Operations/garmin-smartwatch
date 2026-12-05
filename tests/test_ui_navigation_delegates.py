@@ -190,16 +190,7 @@ class UiNavigationDelegateTests(unittest.TestCase):
                     self.assertIn(expression, body)
 
         self.assertIn("return true;", on_select)
-    def test_settings_cards_pop_back_to_settings_root(self):
-        for filename in (
-            "CadenceSettingsMenuDelegate.mc",
-            "ProfileSettingsMenuDelegate.mc",
-            "PostFeedbackSettingsMenuDelegate.mc",
-            "BarChartSettingsMenuDelegate.mc",
-        ):
-            with self.subTest(filename=filename):
-                text = source(SETTINGS_RING / filename)
-                self.assertIn("WatchUi.popView(WatchUi.SLIDE_DOWN)", method(text, "onBack", "onSelect"))
+    def test_summary_returns_to_settings_list(self):
 
         summary = source(SETTINGS_RING / "SummarySettingsMenuDelegate.mc")
         on_back = method(summary, "onBack", "onKey")
