@@ -41,8 +41,35 @@
 
 .run-header {
     display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.run-heading {
+    display: flex;
     flex-direction: column;
     gap: 6px;
+}
+
+.run-export {
+    padding: 8px 14px;
+    border: 1px solid var(--run-fg);
+    border-radius: 8px;
+    background: var(--run-fg);
+    color: var(--run-surface);
+    font: inherit;
+    cursor: pointer;
+}
+
+.run-export:hover {
+    text-decoration: underline;
+}
+
+.run-export:focus-visible {
+    outline: 2px solid var(--run-fg);
+    outline-offset: 3px;
 }
 
 .run-muted {
