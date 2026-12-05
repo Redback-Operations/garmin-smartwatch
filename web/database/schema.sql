@@ -34,3 +34,6 @@ CREATE TABLE run_points (
     feedback_visible INTEGER,
     FOREIGN KEY (run_id) REFERENCES runs(id)
 );
+
+-- Index so the points of one run can be read quickly in time order
+CREATE INDEX idx_run_points_run_time ON run_points (run_id, elapsed_s);
