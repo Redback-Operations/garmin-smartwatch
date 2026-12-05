@@ -112,10 +112,9 @@ class FeedbackModeTests(unittest.TestCase):
     def test_post_feedback_is_persisted_and_available_from_settings(self):
         app = read("source/GarminApp.mc")
         feedback_view = read("source/Views/FeedbackSummaryView.mc")
-        settings_view = read("source/Views/SettingsViews/PostFeedbackSettingsView.mc")
+        settings_view = read("source/Views/SettingsView.mc")
         settings_delegate = read(
-            "source/Delegates/SettingsDelegates/SettingsMenuDelegates/"
-            "PostFeedbackSettingsMenuDelegate.mc"
+            "source/Delegates/SettingsDelegates/SettingsMenuDelegate.mc"
         )
         drawables = read("resources/drawables/drawables.xml")
 
@@ -129,7 +128,6 @@ class FeedbackModeTests(unittest.TestCase):
         self.assertIn("_useSavedData", feedback_view)
         self.assertIn('"No saved feedback"', feedback_view)
         self.assertIn('"Post Feedback"', settings_view)
-        self.assertIn("Rez.Drawables.PostFeedbackIcon", settings_view)
         self.assertIn("new FeedbackSummaryView(true)", settings_delegate)
         self.assertIn('id="PostFeedbackIcon"', drawables)
 

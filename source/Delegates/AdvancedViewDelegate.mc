@@ -124,8 +124,14 @@ class AdvancedViewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function pushSettingsView() as Void {
-        WatchUi.switchToView(new SettingsView(), new SettingsMenuDelegate(), WatchUi.SLIDE_UP);
-    }
+    var settingsView = new SettingsView();
+
+    WatchUi.switchToView(
+        settingsView,
+        new SettingsMenuDelegate(settingsView),
+        WatchUi.SLIDE_UP
+    );
+}
 
     function pushSimpleView() as Void {
         WatchUi.popView(WatchUi.SLIDE_DOWN);
