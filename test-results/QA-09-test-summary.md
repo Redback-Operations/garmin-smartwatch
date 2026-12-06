@@ -1,23 +1,39 @@
 
 # QA-09: Test Summary and Known Issues
 
-Date: 1 December 2026
+Updated: 6 December 2026
 
-Status: Draft
+Prepared by: Rahaf Alotaibi
 
-## Watch Testing (QA-02)
+Status: Ready for team review - integration testing pending
 
-Version: v1.0.4
+## 1. Testing Overview
 
-Environment: Forerunner 165 Simulator
+This report consolidates testing activities completed for the Garmin smartwatch application and its associated web platform.
 
-| Test | Result |
+## 2. Watch Baseline Testing (QA-02)
+
+Application version: v1.0.4
+
+Device: Forerunner 165 Simulator
+
+Connect IQ SDK: 9.3.0
+
+Platform: macOS
+
+| Test Case | Result |
 
 |---|---|
 
 | Application launch | PASS |
 
-| Start, pause and resume activity | PASS |
+| Start activity | PASS |
+
+| Pause activity | PASS |
+
+| Resume activity | PASS |
+
+| Stop and save activity | PASS |
 
 | Live activity metrics | PASS |
 
@@ -25,7 +41,19 @@ Environment: Forerunner 165 Simulator
 
 | Settings access via UP button | FAIL |
 
-## Web Testing (QA-06)
+- Total tests: 8
+
+- Passed: 7
+
+- Failed: 1
+
+- Pass rate: 87.5%
+
+Evidence: PR #99 and eight supporting screenshots.
+
+## 3. Web Testing (QA-06)
+
+Six manual web navigation tests were completed.
 
 - Total tests: 6
 
@@ -35,13 +63,13 @@ Environment: Forerunner 165 Simulator
 
 - Pass rate: 100%
 
-All six navigation tests passed.
+The tested navigation workflow operated as expected. Data accuracy and performance visualisation were outside the verified scope.
 
-Data accuracy and performance visualisation remain unverified.
+Evidence: PR #101, merged into main.
 
-## Activity-to-Web Testing (QA-08)
+## 4. Activity-to-Web Testing (QA-08)
 
-| Test | Result |
+| Test Case | Result |
 
 |---|---|
 
@@ -49,53 +77,135 @@ Data accuracy and performance visualisation remain unverified.
 
 | Runner ID and file readiness | PASS |
 
-| File transfer | BLOCKED |
+| File transfer | BLOCKED at time of testing |
 
 | FIT data processing | NOT TESTED |
 
-| Complete activity-to-web flow | BLOCKED |
+| End-to-end activity-to-web workflow | NOT VERIFIED |
 
-## Known Issues
+The upload interface accepted the selected FIT file and runner ID. Successful backend transfer and processing have not been independently verified.
 
-1. Settings menu inaccessible via UP button.
+## 5. Regression Testing
 
-   GitHub Issue: #107
+### WCH-21 and WCH-21.1
 
-2. Activity saving crash observed in v1.0.2.
+Regression testing was performed following the removal of unused screens, delegates and outdated build files.
 
-   Regression testing is required.
+- Application build: SUCCESS
 
-3. FIT content validation requires improvement.
+- Manual checks: 8
 
-4. File transfer is unavailable until the upload service is connected.
+- Passed: 7
 
-## Evidence
+- Failed: 1
 
-- QA-02 baseline testing pull request.
+- Existing settings access issue remained reproducible.
 
-- QA-06 web user flow test report and screenshots.
+- No additional defects were observed within the tested scope.
 
-- QA-08 FIT upload readiness screenshot.
+Evidence: PR #109.
 
-- GitHub Issue #107.
+### WCH-07
 
-## Next Steps
+Regression testing was performed against main commit 88268d3 following the settings menu redesign.
 
-- Verify watch bug fixes.
+- Application build: SUCCESS
 
-- Retest settings navigation.
+- Application launch: PASS
 
-- Verify FIT file processing and displayed metrics.
+- Activity start: PASS
 
-- Complete end-to-end integration testing.
+- Activity pause: PASS
 
-- Update and publish the final QA report.
+- Activity stop: PASS
 
-## Conclusion
+- Activity discard: PASS
 
-Core watch functionality and web navigation have been tested.
+- Settings access: FAIL
 
-Full release readiness cannot be confirmed until the remaining
+The redesigned settings menu could not be directly verified because the existing UP button access issue prevented navigation to it.
 
-integration and regression tests are completed.
+## 6. Known Issues
+
+### Issue #107 - Settings Menu Access
+
+Status: Open - under investigation
+
+On 6 December 2026, further troubleshooting was completed following feedback from Joshua and Nick.
+
+- The v1.0.4 application MD5 hash matched Nick's build.
+
+- Forerunner 165 device files were reinstalled.
+
+- The simulator was restarted and TC-08 was retested.
+
+- The issue remained reproducible locally.
+
+- A screen recording was sent to Nick for investigation.
+
+Joshua reported successful testing on a physical watch. Nick reported successful testing on his simulator.
+
+The root cause remains unconfirmed.
+
+### Historical Activity Saving Crash
+
+A crash was previously observed when saving an activity in v1.0.2.
+
+Activity saving and workout summary display passed during v1.0.4 baseline testing. Broader regression coverage is still required before confirming complete resolution.
+
+### FIT Content Validation
+
+Improved FIT content validation was recommended following web upload testing.
+
+The current implementation status requires verification.
+
+### Activity-to-Web Integration
+
+Backend file transfer, FIT processing and displayed metric accuracy have not been independently verified as part of this report.
+
+## 7. Evidence and Traceability
+
+- PR #99: Baseline testing report and screenshots.
+
+- PR #101: Web navigation testing report and screenshots.
+
+- PR #108: Consolidated QA report and FIT upload evidence.
+
+- PR #109: WCH-21 and WCH-21.1 regression report.
+
+- Issue #107: Settings access investigation.
+
+- Team communication and simulator screen recording.
+
+## 8. Testing Limitations
+
+- Personal watch testing was performed using the simulator.
+
+- Physical device sensor accuracy and vibration were not independently verified.
+
+- Complete backend integration remains unverified.
+
+- Other team members' full test results have not yet been consolidated.
+
+- Successful builds do not establish complete application functionality.
+
+## 9. Remaining Actions
+
+- Obtain team feedback on Issue #107.
+
+- Verify access to the redesigned settings menu.
+
+- Confirm FIT validation and backend integration.
+
+- Consolidate outstanding physical device and team QA results.
+
+- Obtain team review and approval of this report.
+
+## 10. Conclusion
+
+The completed testing provides documented evidence of core watch functionality, web navigation and selected regression checks.
+
+Known issues, limitations and outstanding integration tests have been identified and documented.
+
+This report is ready for team review. Full release readiness cannot yet be confirmed.
 
