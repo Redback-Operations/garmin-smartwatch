@@ -110,7 +110,12 @@ export default function RunDetail() {
   const run = sampleRuns[id];
 
   if (!run) {
-    return <h1>Run not found</h1>;
+    return (
+      <section className="run-empty-state" role="status">
+        <h1>Run not found</h1>
+        <p>We couldn’t find that run. It may have moved or the link may be incomplete.</p>
+      </section>
+    );
   }
 
   const cadenceData = run.points.map((point) => ({
@@ -148,8 +153,8 @@ export default function RunDetail() {
       <section className="run-tiles" aria-label="Summary">
         <Tile label="Distance" value={`${(run.distance_m / 1000).toFixed(2)} km`} />
         <Tile label="Time" value={formatDuration(run.duration_s)} />
-        <Tile label="Avg cadence" value={`${run.avg_cadence_spm} spm`} />
-        <Tile label="Avg heart rate" value={`${run.avg_heart_rate} bpm`} />
+        <Tile label="Avg cadence" value={show(run.avg_cadence_spm ?? null, "spm")} />
+        <Tile label="Avg heart rate" value={show(run.avg_heart_rate ?? null, "bpm")} />
       </section>
 
       <CadenceChart data={cadenceData} />
@@ -172,8 +177,8 @@ export default function RunDetail() {
                   <tr key={split.km}>
                     <td>{split.km}</td>
                     <td>{formatDuration(split.durationSec)}</td>
-                    <td>{split.cadence ?? "-"}</td>
-                    <td>{split.heartRate ?? "-"}</td>
+                    <td>{split.cadence ?? "No data"}</td>
+                    <td>{split.heartRate ?? "No data"}</td>
                   </tr>
                 ))}
               </tbody>
