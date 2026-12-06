@@ -214,12 +214,18 @@ class SimpleView extends WatchUi.View {
         }
 
         if (_cadenceZoneDisplay != null) {
-            var zoneText = "in range";
-            if (cadence != null && cadence < minCadence) {
-                zoneText = "below";
-            } else if (cadence != null && cadence > maxCadence) {
-                zoneText = "above";
+            var zoneText = "no data";
+
+            if (cadence != null) {
+                if (cadence < minCadence) {
+                    zoneText = "below";
+                } else if (cadence > maxCadence) {
+                    zoneText = "above";
+                } else {
+                    zoneText = "in range";
+                }
             }
+
             _cadenceZoneDisplay.setText(zoneText);
         }
 
