@@ -79,3 +79,31 @@ Testing was performed using the Connect IQ simulator rather than a physical Garm
 The baseline testing confirmed that the main activity recording workflow and live metric display were functional in the simulator. One issue was identified with accessing the settings menu using the UP button.
 
 Further investigation is recommended before confirming full application functionality.
+
+## 10. Follow-up Investigation - 6 December 2026
+
+Following feedback from Joshua and Nick, further troubleshooting was performed for the settings access issue (GitHub Issue #107).
+
+### Troubleshooting Results
+
+- Confirmed that the MD5 hash of the v1.0.4 application matched Nick's build exactly.
+
+- Checked the installed device files through Connect IQ SDK Manager.
+
+- Reinstalled the Forerunner 165 device files.
+
+- Fully restarted the simulator and retested TC-08.
+
+- The UP button still failed to open the settings menu.
+
+- Sent a screen recording and troubleshooting results to Nick for further investigation.
+
+Joshua reported successful testing on a physical watch, while Nick reported successful testing on his simulator.
+
+### Current Status
+
+The issue remains reproducible in my local simulator environment. The root cause has not been confirmed.
+
+The original baseline results remain unchanged: 7 passed and 1 failed.
+
+Further investigation is pending team feedback.
