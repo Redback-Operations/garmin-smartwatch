@@ -10,8 +10,9 @@ import Toybox.Application.Storage;
 
 class GarminApp extends Application.AppBase {
     const MAX_BARS = 280;
-    const BASELINE_AVG_CADENCE = 160;
-    const MAX_CADENCE = 190;
+    const DEFAULT_TARGET_CADENCE = 160;
+    const MIN_TARGET_CADENCE = 120;
+    const MAX_TARGET_CADENCE = 190;
     const MIN_CQ_SAMPLES = 30;
     const PACE_SPEED_BUFFER_SIZE = 5;
     const FEEDBACK_INITIAL_VISIBLE_SECONDS = 60;
@@ -29,8 +30,7 @@ class GarminApp extends Application.AppBase {
     const PROP_USER_GENDER = "userGender";
     const PROP_EXPERIENCE_LVL = "experienceLvl";
     const PROP_CHART_DURATION = "chartDuration";
-    const PROP_MIN_CADENCE = "minCadence";
-    const PROP_MAX_CADENCE = "maxCadence";
+    const PROP_TARGET_CADENCE = "target_cad";
     const PROP_VIBRATION_ENABLED = "vibrationEnabled";
     const PROP_SUMMARY_ENABLED = "summaryEnabled";
     const PROP_FEEDBACK_MODE_ENABLED = "feedbackModeEnabled";
@@ -97,7 +97,7 @@ class GarminApp extends Application.AppBase {
     private var _summaryEnabled = true;
     private var _feedbackModeEnabled = false;
 
-    var _targetCadence = 160;
+    var _targetCadence = DEFAULT_TARGET_CADENCE;
 
     private var _cadenceHistory as Array<Float?> = new [MAX_BARS];
     private var _secondsSinceLastAlert = 0;
@@ -1094,7 +1094,6 @@ class GarminApp extends Application.AppBase {
 
     function idealCadenceCalculator() as Void {
         var referenceCadence = 0;
-        var finalCadence = 0;
         var userLegLength = _userHeight * 0.53;
         var userSpeedms = _userSpeed / 3.6;
         
@@ -1112,12 +1111,7 @@ class GarminApp extends Application.AppBase {
 
         referenceCadence = referenceCadence * _experienceLvl;
         referenceCadence = Math.round(referenceCadence);
-        finalCadence = max(BASELINE_AVG_CADENCE,min(referenceCadence,MAX_CADENCE)).toNumber();
-
-        _targetCadence = finalCadence;
-        
-        // Save the calculated cadence zones
-        //saveSettings();
+        _targetCadence = clampTargetCadence(max(DEFAULT_TARGET_CADENCE, referenceCadence).toNumber());
         
         System.println(
         "[CADENCE] Target cadence: " +
@@ -1272,13 +1266,16 @@ class GarminApp extends Application.AppBase {
         return (_targetCadence * 1.05).toNumber();
     }
 
-    function setTargetCadence(value as Number) as Void {
+    private function clampTargetCadence(value as Number) as Number {
+        return max(MIN_TARGET_CADENCE, min(value, MAX_TARGET_CADENCE));
+    }
 
-        _targetCadence = value;
+    function setTargetCadence(value as Number) as Void {
+        _targetCadence = clampTargetCadence(value);
 
         saveSettings();
 
-        System.println("[SETTINGS] Target cadence updated: " + value);
+        System.println("[SETTINGS] Target cadence updated: " + _targetCadence);
     }
     function setVibrationEnabled(enabled as Boolean) as Void {
         _vibrationEnabled = enabled;
@@ -1468,7 +1465,7 @@ class GarminApp extends Application.AppBase {
     function saveSettings() {
     var s = Application.Storage;
     
-    s.setValue("target_cad", _targetCadence);
+    s.setValue(PROP_TARGET_CADENCE, _targetCadence);
     s.setValue("u_height", _userHeight);
     s.setValue("u_speed", _userSpeed);
     s.setValue("u_exp", _experienceLvl);
@@ -1484,10 +1481,13 @@ class GarminApp extends Application.AppBase {
 function loadSettings() {
     var s = Application.Storage;
     var val;
-    val = s.getValue("target_cad");
-
-    if (val != null) {
-    _targetCadence = val;
+    var savedTarget = s.getValue(PROP_TARGET_CADENCE);
+    _targetCadence = DEFAULT_TARGET_CADENCE;
+    if (savedTarget instanceof Number) {
+        _targetCadence = clampTargetCadence(savedTarget);
+    }
+    if (savedTarget != null && savedTarget != _targetCadence) {
+        s.setValue(PROP_TARGET_CADENCE, _targetCadence);
     }
 
     val = s.getValue("u_height"); if (val != null) { _userHeight = val; }
@@ -1524,7 +1524,7 @@ if (val != null) {
 }
 
  function resetAllSettings() as Void {
-        _targetCadence = 160;
+        _targetCadence = DEFAULT_TARGET_CADENCE;
         _userHeight = 170;
         _userSpeed = 10.0;
         _experienceLvl = 1.00;
@@ -1550,10 +1550,6 @@ if (val != null) {
     }
 
 
-    var _idealMinCadence = 120;
-    var _idealMaxCadence = 150;
-//     _idealMinCadence = 120;
-//     _idealMaxCadence = 150;
 //     _chartDuration = ThirtyminChart as Number;
 
 //     _userHeight = 170;

@@ -64,13 +64,8 @@ class CadenceTargetDelegate extends WatchUi.BehaviorDelegate {
     private function adjustTarget(delta as Number) as Void {
         var app = Application.getApp() as GarminApp;
 
-        _target = _target + delta;
-
-        if (_target < 1) {
-            _target = 1;
-        }
-
-        app.setTargetCadence(_target);
+        app.setTargetCadence(_target + delta);
+        _target = app.getTargetCadence();
 
         WatchUi.requestUpdate();
     }
