@@ -48,8 +48,10 @@ export default function Upload() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [isDragging, setIsDragging] = useState(false);
+  const [isReading, setIsReading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
-  function selectFile(selectedFile: File | undefined) {
+  async function selectFile(selectedFile: File | undefined) {
     setNotice("");
     if (!selectedFile) return;
 
@@ -60,8 +62,28 @@ export default function Upload() {
       return;
     }
 
-    setFile(selectedFile);
     setError("");
+    setIsReading(true);
+    setFile(null);
+
+    try {
+      const bytes = new Uint8Array(await selectedFile.arrayBuffer());
+      const headerSize = bytes.byteLength >= 1 ? bytes[0] : 0;
+      const hasFitSignature = bytes.byteLength >= 12
+        && String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]) === ".FIT";
+
+      if (bytes.byteLength < 12 || (headerSize !== 12 && headerSize !== 14) || !hasFitSignature) {
+        throw new Error("broken-fit");
+      }
+
+      setFile(selectedFile);
+    } catch {
+      setFile(null);
+      setError("This FIT file looks broken or incomplete. Export it again from Garmin Connect and try another copy.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    } finally {
+      setIsReading(false);
+    }
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -74,11 +96,31 @@ export default function Upload() {
     selectFile(event.target.files?.[0]);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice(
-      "Your FIT file and runner are ready. File transfer will be available when the upload service is connected.",
-    );
+    if (!file || isReading || isSaving) return;
+
+    setError("");
+    setNotice("");
+    setIsSaving(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("runnerId", runnerId.trim());
+      formData.append("file", file);
+
+      const response = await fetch("/api/runs", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) throw new Error("server-error");
+      setNotice("Upload complete. This run is ready to review.");
+    } catch {
+      setError("We couldn’t save this run because the server is unavailable. Please try again in a moment.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -151,7 +193,12 @@ export default function Upload() {
               }}
               onDrop={handleDrop}
             >
-              {file ? (
+              {isReading ? (
+                <div className="upload-loading" role="status">
+                  <span className="upload-spinner" aria-hidden="true" />
+                  <span>Reading file...</span>
+                </div>
+              ) : file ? (
                 <div className="upload-selected-file">
                   <span className="upload-file-icon-wrap"><FileIcon /></span>
                   <span className="upload-file-details">
@@ -208,9 +255,9 @@ export default function Upload() {
             <button
               type="submit"
               className="upload-submit-button"
-              disabled={!file || !runnerId.trim()}
+              disabled={!file || !runnerId.trim() || isReading || isSaving}
             >
-              Upload
+              {isSaving ? "Saving..." : "Upload"}
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
                 <path
                   d="M4 10h12m-5-5 5 5-5 5"
