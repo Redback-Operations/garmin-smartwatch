@@ -1210,13 +1210,13 @@ class GarminApp extends Application.AppBase {
             (_finalCQConfidence != null ? _finalCQConfidence : "N/A"));
         System.println("CQ Trend: " +
             (_finalCQTrend != null ? _finalCQTrend : "N/A"));
-        System.println("Cadence samples collected: " + _cadenceCount.toString());
+                System.println("Cadence samples collected: " + _validCadenceSampleCount.toString());
         System.println("Missing cadence samples: " + _missingCadenceCount.toString());
 
-        var totalSamples = _cadenceCount + _missingCadenceCount;
+        var totalSamples = _validCadenceSampleCount + _missingCadenceCount;
         if (totalSamples > 0) {
             var validRatio =
-                (_cadenceCount.toFloat() / totalSamples.toFloat()) * 100;
+                (_validCadenceSampleCount.toFloat() / totalSamples.toFloat()) * 100;
             System.println("Valid data ratio: " + validRatio.format("%d") + "%");
         }
 
