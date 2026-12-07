@@ -2,32 +2,9 @@ import { useParams } from "react-router-dom";
 import CadenceChart from "../components/CadenceChart";
 import sampleRun1 from "../../sample-data/R001_run1.json";
 import sampleRun2 from "../../sample-data/R001_run2.json";
+import type { RunData, RunPoint } from "../types/run";
+import { buildRunCsv } from "../utils/runCsv";
 import "./RunDetail.css";
-
-// Shape of the WEB-15 sample run files in web/sample-data.
-type RunPoint = {
-  elapsed_s: number;
-  cadence_spm: number | null;
-  speed_mps: number | null;
-  heart_rate: number | null;
-  distance_m: number | null;
-  stride_length_m?: number | null;
-  vertical_oscillation_cm?: number | null;
-  ground_contact_ms?: number | null;
-  // Not in the sample files yet. Shown as "No data" until the files include it.
-  ground_contact_balance_pct?: number | null;
-};
-
-type RunData = {
-  runner_id: string;
-  device_model: string;
-  start_time: string;
-  duration_s: number;
-  distance_m: number;
-  avg_cadence_spm: number;
-  avg_heart_rate: number;
-  points: RunPoint[];
-};
 
 type Split = { km: number; durationSec: number; cadence: number | null; heartRate: number | null };
 
@@ -116,6 +93,18 @@ function Tile({ label, value }: { label: string; value: string }) {
   );
 }
 
+function downloadRunCsv(run: RunData) {
+  const blob = new Blob([buildRunCsv(run)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "run-export.csv";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export default function RunDetail() {
   const { id = DEFAULT_RUN_ID } = useParams();
   const run = sampleRuns[id];
@@ -145,10 +134,15 @@ export default function RunDetail() {
   return (
     <div className="run">
       <header className="run-header">
-        <h1>Run on {formatDate(run.start_time)}</h1>
-        <p className="run-muted">
-          Runner {run.runner_id}, recorded on {run.device_model}. Sample data ({id}).
-        </p>
+        <div className="run-heading">
+          <h1>Run on {formatDate(run.start_time)}</h1>
+          <p className="run-muted">
+            Runner {run.runner_id}, recorded on {run.device_model}. Sample data ({id}).
+          </p>
+        </div>
+        <button className="run-export" type="button" onClick={() => downloadRunCsv(run)}>
+          Export CSV
+        </button>
       </header>
 
       <section className="run-tiles" aria-label="Summary">
