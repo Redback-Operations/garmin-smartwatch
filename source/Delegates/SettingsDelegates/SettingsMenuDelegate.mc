@@ -1,59 +1,94 @@
 import Toybox.Lang;
 import Toybox.System;
 import Toybox.WatchUi;
-import Toybox.Application;
 
-class SettingsMenuDelegate extends WatchUi.BehaviorDelegate { 
+class SettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
-    function initialize() {
-        WatchUi.BehaviorDelegate.initialize();
+    private var _view as SettingsView;
+
+    function initialize(view as SettingsView) {
+        BehaviorDelegate.initialize();
+        _view = view;
     }
 
-    // Handles the BACK button
-    function onBack() as Boolean{
-        System.println("Back pressed: Returning to main view");
-
+    // BACK button
+    function onBack() as Boolean {
         WatchUi.popView(WatchUi.SLIDE_DOWN);
         return true;
     }
 
-    // Handles the SELECT/START button (or screen tap)
-    function onSelect() as Boolean {
-        System.println("Select/Tap pressed: Opening cadence settings");
-        
-        // Push the cadence settings view
-        WatchUi.pushView(
-            new CadenceSettingsMenuView(),
-            new CadenceSettingsMenuDelegate(),
-            WatchUi.SLIDE_UP);
+    // DOWN button
+    function onNextPage() as Boolean {
+        _view.moveSelectionDown();
         return true;
     }
 
-    // Handles the DOWN button (or swipe up)
-    function onNextPage() as Boolean {
-        System.println("Down button pressed: Opening Cadence Settings");
-        
-        // Push the cadence settings view
-        WatchUi.pushView(
-            new CadenceSettingsMenuView(),
-            new CadenceSettingsMenuDelegate(),
-        WatchUi.SLIDE_UP);
-        
-        return true; 
-    }
-
-    // Handles the UP button (or swipe down)
+    // UP button
     function onPreviousPage() as Boolean {
-        System.println("Up button pressed");
-        
-        // Push the profile settings view
-            var summary = new SummarySettingsMenuView();
-        WatchUi.pushView(
-            summary,
-            new SummarySettingsMenuDelegate(summary),
-            WatchUi.SLIDE_DOWN);
-        
-        return true; 
+        _view.moveSelectionUp();
+        return true;
     }
 
+    // START button
+    function onSelect() as Boolean {
+
+        var selected = _view.getSelectedIndex();
+
+        switch (selected) {
+
+            case 0:
+                WatchUi.pushView(
+                    new CadenceTargetView(),
+                    new CadenceTargetDelegate(),
+                    WatchUi.SLIDE_UP
+                );
+                break;
+
+            case 1:
+                var profileDelegate =
+                    new ProfileSettingsMenuDelegate();
+
+                profileDelegate.pushProfileMenu();
+                break;
+
+            case 2:
+                WatchUi.pushView(
+                    new FeedbackSummaryView(true),
+                    new PostFeedbackSummaryDelegate(),
+                    WatchUi.SLIDE_UP
+                );
+                break;
+
+            case 3:
+                var chartDelegate =
+                    new BarChartSettingsMenuDelegate();
+
+                chartDelegate.pushBarChartMenu();
+                break;
+
+            case 4:
+                var summary = new SummarySettingsMenuView();
+                summary.openConfirmScreen();
+
+                WatchUi.pushView(
+                    summary,
+                    new SummarySettingsMenuDelegate(summary),
+                    WatchUi.SLIDE_UP
+                );
+                break;
+
+            case 5:
+                var resetView = new ResetSettingsView();
+                resetView.openConfirmScreen();
+
+                WatchUi.pushView(
+                    resetView,
+                    new ResetSettingsDelegate(resetView),
+                    WatchUi.SLIDE_UP
+                );
+                break;
+        }
+
+        return true;
+    }
 }

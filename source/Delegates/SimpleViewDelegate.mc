@@ -324,8 +324,14 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function pushSettingsView() as Void {
-        WatchUi.pushView(new SettingsView(), new SettingsMenuDelegate(), WatchUi.SLIDE_UP);
-    }
+    var settingsView = new SettingsView();
+
+    WatchUi.pushView(
+        settingsView,
+        new SettingsMenuDelegate(settingsView),
+        WatchUi.SLIDE_UP
+    );
+}
 
     function setMenuActive(active as Boolean) as Void {
         _menuActive = active;

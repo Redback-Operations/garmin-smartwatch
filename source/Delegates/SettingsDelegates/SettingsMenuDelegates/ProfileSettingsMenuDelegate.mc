@@ -3,7 +3,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 import Toybox.Application;
 
-class ProfileSettingsMenuDelegate extends WatchUi.BehaviorDelegate { 
+class ProfileSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
     function initialize() {
         BehaviorDelegate.initialize();
@@ -20,35 +20,13 @@ class ProfileSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
     // Handles the SELECT/START button (or screen tap)
     function onSelect() as Boolean {
         System.println("Select/Tap pressed: toggle summary on/off   ");
-        
+
         // Goes to profile settings
         pushProfileMenu();
         return true;
     }
 
-    // Handles the DOWN button (or swipe up)
-    function onNextPage() as Boolean {
-        System.println("Down button pressed: Opening Post Feedback");
-        WatchUi.switchToView(
-            new PostFeedbackSettingsView(),
-            new PostFeedbackSettingsMenuDelegate(),
-            WatchUi.SLIDE_UP);
-        
-        return true; 
-    }
 
-    // Handles the UP button (or swipe down)
-    function onPreviousPage() as Boolean {
-        System.println("Up button pressed: Opening Cadence Settings");
-        
-        // Push the Candice settings view
-        WatchUi.switchToView(
-            new CadenceSettingsMenuView(),
-            new CadenceSettingsMenuDelegate(),
-            WatchUi.SLIDE_DOWN);
-                
-        return true; 
-    }
 
     function pushProfileMenu() as Void{
 
