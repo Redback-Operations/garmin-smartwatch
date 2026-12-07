@@ -31,7 +31,7 @@ class CadenceAlertView extends WatchUi.View {
     }
 
     function dismissPopup() as Void {
-        System.println("[ALERT] Cadence popup dismissed");
+        ReleaseLogger.debug("[ALERT] Cadence popup dismissed");
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
     }
 

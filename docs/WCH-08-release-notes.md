@@ -3,130 +3,195 @@
 
 Prepared by: Rahaf Alotaibi
 
-Date: 6 December 2026
+Updated: 7 December 2026
 
-Status: Draft - Pending release verification
+Status: Ready for team review
 
-Source commit: 88268d3
+Base commit: 88268d3
 
 ## 1. Release Overview
 
-The Garmin Watch application provides cadence-based
+The Garmin Watch application provides cadence-based running feedback, activity recording, live metrics, configurable settings and post-run summaries.
 
-running feedback, activity recording, live metrics,
-
-configurable settings and post-run summaries.
-
-The latest existing packaged release is v1.0.4.
-
-The next release version is pending team confirmation.
+The existing packaged release is v1.0.4. The new release version is pending team approval.
 
 ## 2. Recent Improvements
 
-- Replacement of the settings carousel with a scrollable menu.
+- Scrollable Garmin-style settings menu.
 
 - Removal of unused screens and delegates.
 
-- Improvements to activity session handling.
+- Improved activity session handling.
+
+- Separate development and release build configurations.
+
+- Centralised diagnostic logging.
+
+- Diagnostic logging disabled in release builds.
+
+- Important error and warning messages retained.
 
 ## 3. Device Compatibility
 
-Existing v1.0.4 packages:
+- Forerunner 165 (fr165).
 
-- Forerunner 165
+- Forerunner 245 Music (fr245m).
 
-- Forerunner 245 Music
-
-The manifest declares 15 device targets.
-
-Declared compatibility does not confirm successful testing
-
-on every device.
+The manifest declares 15 device targets. Only the two devices listed above were tested for this release candidate.
 
 Minimum Connect IQ API level: 3.2.0.
 
-## 4. Known Issues and Limitations
+## 4. Logging Configuration
 
-- Issue #107: UP button interaction remains unresolved
+BuildConfig.mc controls whether diagnostic logging is enabled.
 
-  in the local FR165 simulator environment.
+ReleaseLogger.mc provides centralised diagnostic logging.
 
-- Physical device compatibility requires confirmation.
+Development builds retain diagnostic messages for troubleshooting.
 
-- Cadence Quality remains an experimental metric.
+Release builds suppress routine diagnostic messages, including activity metrics and profile-related diagnostic output.
 
-- End-to-end FIT upload and web review testing is pending.
+Important error and warning messages remain available.
 
-## 5. Debug Logging
+## 5. Build Verification
 
-DEBUG_MODE currently controls only selected diagnostics.
+Test environment: macOS, Connect IQ SDK 9.3.0.
 
-Additional logging statements require review before release.
+FR245 Music development build:
 
-Diagnostic logging must remain available during the
+- Result: PASS.
 
-ongoing investigation of Issue #107.
+- Warnings: 5.
 
-## 6. Release Verification Checklist
+- Errors: 0.
 
-- [ ] Confirm final release version.
+FR245 Music release build:
 
-- [ ] Confirm target devices.
+- Result: PASS.
 
-- [ ] Review and disable unnecessary debug logging.
+- Warnings: 5.
 
-- [ ] Build release packages.
+- Errors: 0.
 
-- [ ] Verify application launch.
+FR165 release build:
 
-- [ ] Verify activity start, pause, resume and stop.
+- Result: PASS.
 
-- [ ] Verify activity saving and workout summary.
+- Warnings: 4.
 
-- [ ] Verify settings navigation.
+- Errors: 0.
 
-- [ ] Verify cadence feedback and vibration controls.
+Existing warnings include unused cadence variables, deprecated activity recording constants and FR245 Music launcher icon scaling.
 
-- [ ] Complete physical device testing.
+## 6. Preliminary Simulator Verification - 6 December
 
-- [ ] Update installation instructions.
+FR245 Music:
 
-- [ ] Obtain team approval before publishing.
+- Application launch: PASS.
 
-## 7. Release Status
+- Side button interaction: PASS.
 
-Release preparation is in progress.
+- Settings navigation: PASS.
 
-The final release has not yet been verified or approved.
+- Cadence target adjustment: PASS.
 
+- Settings persistence: PASS.
 
-## 8. Build and Installation Instructions
+- Activity recording: PASS.
 
-### Prerequisites
+- Activity stop and save: PASS.
+
+- Workout summary: PASS.
+
+The cadence target was changed to 170 spm and remained saved after restarting the simulator.
+
+The workout summary displayed a duration of 00:01:00.
+
+These tests were performed before the final logging changes.
+
+## 7. Release Candidate Verification - 7 December
+
+FR245 Music release build:
+
+- Application launch: PASS.
+
+- Settings access: PASS.
+
+- Activity recording: PASS.
+
+- Activity save and summary: PASS.
+
+- Diagnostic logging suppression: PASS.
+
+- Workout summary duration: 00:00:27.
+
+FR245 Music development build:
+
+- Application launch: PASS.
+
+- Diagnostic logging enabled: PASS.
+
+- Saved cadence target of 170 spm displayed.
+
+FR165 release build:
+
+- Application launch: PASS.
+
+- UP button and settings access: PASS.
+
+- Activity recording: PASS.
+
+- Activity save and summary: PASS.
+
+- Diagnostic logging suppression: PASS.
+
+- Workout summary duration: 00:00:12.
+
+No application crashes were observed during these checks.
+
+## 8. Issue #107 Update
+
+The previously reported UP button issue was not reproduced on the latest FR165 release candidate.
+
+The settings menu opened successfully using the UP button.
+
+This candidate includes newer main branch changes and WCH-08 logging changes. It is not the original v1.0.4 package.
+
+The root cause of the original issue remains unconfirmed. Further team verification is recommended before closing Issue #107.
+
+## 9. Build Instructions
+
+Prerequisites:
 
 - Garmin Connect IQ SDK.
 
-- Installed device definitions for the selected target.
+- Installed target device definitions.
 
-- A valid developer signing key.
+- Valid developer signing key.
 
-### Build
+FR165 release:
 
-From the repository root, run:
+    monkeyc -f monkey-release.jungle -d fr165 -y developer_key.der -o fr165_release.prg -r -w
 
-    monkeyc -f monkey.jungle -d fr165 -y developer_key.der -o fr165_release.prg -w
+FR245 Music release:
 
-For Forerunner 245 Music:
+    monkeyc -f monkey-release.jungle -d fr245m -y developer_key.der -o fr245m_release.prg -r -w
 
-    monkeyc -f monkey.jungle -d fr245m -y developer_key.der -o fr245m_release.prg -w
+Development build:
 
-### Simulator Installation
+    monkeyc -f monkey.jungle -d fr245m -y developer_key.der -o fr245m_development.prg -w
+
+Never commit or distribute the private developer signing key.
+
+## 10. Installation Instructions
+
+Start the Connect IQ simulator before running:
 
     monkeydo fr165_release.prg fr165
 
     monkeydo fr245m_release.prg fr245m
 
-### Physical Device Installation
+Physical device installation:
 
 1. Connect the compatible Garmin watch to a computer.
 
@@ -134,103 +199,72 @@ For Forerunner 245 Music:
 
 3. Safely disconnect the watch.
 
-4. Open the application and complete the verification checklist.
+4. Open the application and complete physical device verification.
 
-Never commit or distribute the private developer signing key.
+Physical installation has not been verified as part of this task.
 
-## 9. Compatibility Status
+## 11. Known Limitations
 
-All 15 manifest device targets are present in the local SDK
+- Physical device testing remains pending.
 
-device directory.
+- Sensor and activity metric accuracy were not verified.
 
-Initial release preparation targets:
+- Pause and resume require additional documented release verification.
 
-- Forerunner 165 (fr165)
+- Cadence feedback and vibration require further verification.
 
-- Forerunner 245 Music (fr245m)
+- Cadence Quality remains experimental.
 
-Successful compilation and runtime compatibility must be
+- End-to-end FIT upload and web review testing remains pending.
 
-verified separately before release approval.
+- Other manifest device targets have not been verified.
 
+- The original cause of Issue #107 remains unconfirmed.
 
-## 10. Build Verification - 6 December 2026
+## 12. Release Verification Checklist
 
-Source commit: 88268d3
+- [x] Separate development and release configurations.
 
-| Device | Build Result | Warnings | Errors |
+- [x] Disable routine release diagnostic logging.
 
-|---|---|---|---|
+- [x] Preserve important error and warning messages.
 
-| FR165 | PASS | 4 | 0 |
+- [x] Build both release target devices.
 
-| FR245 Music | PASS | 5 | 0 |
+- [x] Verify application launch.
 
-Warnings:
+- [x] Verify activity recording, stopping and saving.
 
-- Two unused cadence variables.
+- [x] Verify workout summary display.
 
-- Two deprecated activity recording API constants.
+- [x] Verify settings access.
 
-- FR245 Music launcher icon automatically resized.
+- [x] Verify development diagnostic output.
 
-## 11. FR245 Music Simulator Verification
+- [x] Update installation instructions.
 
-| Test | Result |
+- [ ] Complete remaining functional verification.
 
-|---|---|
+- [ ] Complete physical device testing.
 
-| Application launch | PASS |
+- [ ] Confirm final release version and target devices.
 
-| Side button interaction | PASS |
-
-| Long press UP to open settings | PASS |
-
-| Cadence target adjustment | PASS |
-
-| Updated cadence target applied | PASS |
-
-| Settings persistence after restart | PASS |
-
-| Activity recording | PASS |
-
-| Activity stop | PASS |
-
-| Activity save | PASS |
-
-| Workout summary display | PASS |
-
-The cadence target was changed to 170 spm and remained
-
-saved after restarting the simulator.
-
-The activity was saved successfully and the workout
-
-summary displayed a duration of 00:01:00.
-
-Sensor data was unavailable, so metric accuracy
-
-was not verified.
-
-## 12. Cross-Device Findings
-
-Settings access works on the FR245 Music simulator.
-
-The previously reported FR165 UP button issue remains
-
-under investigation.
-
-Nick has been informed of the new findings.
-
-Physical device verification and release logging
-
-configuration remain pending.
-
+- [ ] Obtain team approval before publishing.
 
 ## 13. Test Evidence
 
-- [FR245 Music Settings Menu](../test-results/WCH08-FR245M-Settings.png)
+- [FR245 Music preliminary settings](../test-results/WCH08-FR245M-Settings.png)
 
-- [FR245 Music Workout Summary](../test-results/WCH08-FR245M-Workout-Summary.png)
+- [FR245 Music preliminary workout summary](../test-results/WCH08-FR245M-Workout-Summary.png)
 
+- [FR245 Music release verification](../test-results/WCH08-Release-Verification.png)
+
+- [Development logging verification](../test-results/WCH08-Development-Verification.png)
+
+- [FR165 settings verification](../test-results/WCH08-FR165-Settings-PASS.png)
+
+## 14. Conclusion
+
+Release preparation and simulator smoke testing have been completed for the two selected devices.
+
+The release candidate is ready for team review. Final release approval remains pending physical device testing and completion of the outstanding verification activities.

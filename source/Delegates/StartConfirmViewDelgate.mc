@@ -58,12 +58,12 @@ private var _confirmView;
                 WatchUi.requestUpdate();
                 return true;
             }
-            System.println("[UI] Activity started from confirmation screen");
+            ReleaseLogger.debug("[UI] Activity started from confirmation screen");
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             WatchUi.requestUpdate();
         } else {
             // NO Selected - Just close the menu.
-            System.println("[UI] Start recording cancelled");
+            ReleaseLogger.debug("[UI] Start recording cancelled");
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
         }
 
@@ -71,7 +71,7 @@ private var _confirmView;
     }
 
     function onBack() {
-        System.println("[UI] Back pressed - returning to main screen");
+        ReleaseLogger.debug("[UI] Back pressed - returning to main screen");
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
         return true;
     }
