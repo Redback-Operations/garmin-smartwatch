@@ -3,7 +3,7 @@ import Toybox.System;
 import Toybox.WatchUi;
 import Toybox.Application;
 
-class BarChartSettingsMenuDelegate extends WatchUi.BehaviorDelegate { 
+class BarChartSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
     function initialize() {
         BehaviorDelegate.initialize();
@@ -27,34 +27,7 @@ class BarChartSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
 
 
-    // Handles the DOWN button (or swipe up)
-    function onNextPage() as Boolean {
-        System.println("Down button pressed: Opening Summary Settings");
 
-        var summary = new SummarySettingsMenuView();
-        
-        // Replace this settings card while keeping SettingsView beneath it.
-        WatchUi.switchToView(
-            summary,
-            new SummarySettingsMenuDelegate(summary),
-            WatchUi.SLIDE_UP
-        );
-        
-        return true; 
-    }
-
-    // Handles the UP button (or swipe down)
-    function onPreviousPage() as Boolean {
-        System.println("Up button pressed: Opening Post Feedback");
-        
-        // Replace this card while preserving the settings root beneath it.
-        WatchUi.switchToView(
-            new PostFeedbackSettingsView(),
-            new PostFeedbackSettingsMenuDelegate(),
-            WatchUi.SLIDE_DOWN);
-        
-        return true; 
-    }
 
 
     function pushBarChartMenu() as Void{

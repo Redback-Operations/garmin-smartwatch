@@ -1,0 +1,28 @@
+// Shape of the WEB-15 sample run files in web/sample-data.
+export type RunPoint = {
+  elapsed_s: number;
+  cadence_spm: number | null;
+  speed_mps: number | null;
+  heart_rate: number | null;
+  distance_m: number | null;
+  altitude_m?: number | null;
+  feedback_visible?: boolean | number | null;
+  stride_length_m?: number | null;
+  vertical_oscillation_cm?: number | null;
+  ground_contact_ms?: number | null;
+  // Not in the sample files yet. Shown as "No data" until the files include it.
+  ground_contact_balance_pct?: number | null;
+};
+
+export type RunData = {
+  runner_id: string;
+  device_model: string;
+  start_time: string;
+  height_m?: number | null;
+  body_mass_kg?: number | null;
+  duration_s: number;
+  distance_m: number;
+  avg_cadence_spm: number;
+  avg_heart_rate: number;
+  points: RunPoint[];
+};
