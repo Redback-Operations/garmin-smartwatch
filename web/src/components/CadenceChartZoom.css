@@ -10,33 +10,33 @@
 }
 
 .cadence-zoom-label {
-  color: #64748b;
+  color: var(--color-muted);
   font-size: 0.9rem;
 }
 
 .cadence-zoom-label.is-zoomed {
-  color: #1f2937;
+  color: var(--color-text);
   font-weight: 600;
 }
 
 .cadence-zoom-reset {
   min-height: 36px;
   padding: 0 14px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-line);
   border-radius: 8px;
-  background: #ffffff;
-  color: #1f2937;
+  background: var(--color-surface);
+  color: var(--color-text);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
 
 .cadence-zoom-reset:hover:not(:disabled) {
-  background: #f1f5f9;
+  background: var(--color-surface-alt);
 }
 
 .cadence-zoom-reset:focus-visible {
-  outline: 2px solid #1f2937;
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -57,23 +57,28 @@
   outline: none;
 }
 
+/* The area being dragged; the shared text colour keeps it visible in dark mode. */
+.cadence-zoom-selection .recharts-reference-area-rect {
+  fill: var(--color-text);
+}
+
 .cadence-zoom-brush > rect:first-child {
-  fill: #f1f5f9;
-  stroke: #e2e8f0;
+  fill: var(--color-surface-alt);
+  stroke: var(--color-line);
 }
 
 .cadence-zoom-brush .recharts-brush-slide {
-  fill: #1f2937;
+  fill: var(--color-text);
   fill-opacity: 0.14;
   cursor: grab;
 }
 
 .cadence-zoom-brush .recharts-brush-traveller rect {
-  fill: #1f2937;
+  fill: var(--color-text);
   rx: 3px;
 }
 
 .cadence-zoom-brush .recharts-brush-texts text {
-  fill: #1f2937;
+  fill: var(--color-text);
   font-size: 12px;
 }
