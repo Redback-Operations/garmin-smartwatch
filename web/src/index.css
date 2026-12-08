@@ -1,111 +1,129 @@
+/*
+ * Shared look for every page (WEB-19).
+ * Pages and components use these variables instead of their own colours,
+ * so light and dark mode stay consistent across the site.
+ *
+ * Green means "cadence in zone", as on the watch (TECHNICAL_DOCUMENTATION_v3.md,
+ * User Interface > Color Coding). Use --color-zone only for the cadence zone;
+ * buttons, links and the highlighted navigation use the neutral --color-accent.
+ */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --color-text: #17222d;
+  --color-muted: #4d5e6e;
+  --color-line: #d5dde5;
+  --color-bg: #f5f7f9;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f0f3f6;
+  --color-accent: #2b3a48;
+  --color-accent-hover: #1c2833;
+  --color-accent-soft: #e6ebf0;
+  --color-on-accent: #ffffff;
+  --color-focus: #2b3a48;
+  --color-zone: #23735a;
+  --color-zone-soft: #e6f2ed;
+  --color-danger: #b3402f;
+  --color-danger-soft: #fdf0ed;
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgb(23 34 45 / 6%), 0 4px 16px rgb(23 34 45 / 5%);
+  --page-width: 1120px;
+  --page-gutter: 24px;
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
+  --font-sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
   color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
+  font: 16px/1.5 var(--font-sans);
+  color: var(--color-text);
+  background: var(--color-bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
+    --color-text: #e6edf3;
+    --color-muted: #9db0c1;
+    --color-line: #334454;
+    --color-bg: #11181f;
+    --color-surface: #18222c;
+    --color-surface-alt: #1f2b37;
+    --color-accent: #d5dde5;
+    --color-accent-hover: #eef2f6;
+    --color-accent-soft: #263443;
+    --color-on-accent: #11181f;
+    --color-focus: #d5dde5;
+    --color-zone: #4fbf96;
+    --color-zone-soft: #173a30;
+    --color-danger: #f08a78;
+    --color-danger-soft: #3a1e1a;
+    --shadow: 0 1px 2px rgb(0 0 0 / 30%);
   }
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
+@media (max-width: 768px) {
+  :root {
+    --page-gutter: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-height: 100svh;
 }
 
 h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
+h2,
+h3 {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.25;
 }
 
 h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
+  font-size: 30px;
+  font-weight: 700;
 }
+
 h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
+  font-size: 19px;
+  font-weight: 650;
 }
+
 p {
   margin: 0;
 }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+a {
+  color: var(--color-accent);
 }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }
