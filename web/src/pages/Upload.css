@@ -217,6 +217,29 @@
   clip-path: inset(50%);
 }
 
+.upload-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #5f6f65;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.upload-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #dce8df;
+  border-top-color: var(--upload-green);
+  border-radius: 50%;
+  animation: upload-spin 700ms linear infinite;
+}
+
+@keyframes upload-spin {
+  to { transform: rotate(360deg); }
+}
+
 .upload-selected-file {
   display: flex;
   align-items: center;
