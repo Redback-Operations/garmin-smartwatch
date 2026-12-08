@@ -1022,11 +1022,9 @@ class GarminApp extends Application.AppBase {
         var cq = computeCadenceQualityScore();
 
         if (cq < 0) {
-            System.println(
-                "[CADENCE QUALITY] Warming up (" +
-                _cadenceCount.toString() + "/" +
-                MIN_CQ_SAMPLES.toString() + " samples)"
-            );
+            if (DEBUG_MODE) {
+                System.println("[CADENCE QUALITY] No valid cadence data");
+            }
         } else {
             if (DEBUG_MODE) {
                 System.println("[CADENCE QUALITY] CQ = " + cq.format("%d") + "%");
@@ -1046,16 +1044,12 @@ class GarminApp extends Application.AppBase {
     
     function computeTimeInZoneScore() as Number {
 
-        if (_cadenceCount < MIN_CQ_SAMPLES) {
-            return -1;
-        }
-
         return computeLiveTimeInZonePercentage();
+
     }
 
-    // Live adherence is useful from the first valid cadence sample. Cadence
-    // Quality still calls computeTimeInZoneScore(), which preserves its
-    // 30-sample warm-up before producing the research-oriented CQ metric.
+    // Time in range is available from the first valid cadence sample.
+
     function computeLiveTimeInZonePercentage() as Number {
 
         if (_cadenceCount == 0) {
@@ -1120,47 +1114,10 @@ class GarminApp extends Application.AppBase {
         
         }
 
-    function computeSmoothnessScore() as Number {
-        if (_cadenceCount < MIN_CQ_SAMPLES) {
-            return -1;
-        }
-
-        var totalDiff = 0.0;
-        var diffCount = 0;
-
-        for (var i = 1; i < MAX_BARS; i++) {
-            var prev = _cadenceHistory[i - 1];
-            var curr = _cadenceHistory[i];
-
-            if (prev != null && curr != null) {
-                totalDiff += abs(curr - prev);
-                diffCount++;
-            }
-        }
-
-        if (diffCount == 0) {
-            return -1;
-        }
-
-        var avgDiff = totalDiff / diffCount;
-        var rawScore = 100 - (avgDiff * 10);
-
-        if (rawScore < 0) { rawScore = 0; }
-        if (rawScore > 100) { rawScore = 100; }
-
-        return rawScore;
-    }
-
     function computeCadenceQualityScore() as Number {
-        var timeInZone = computeTimeInZoneScore();
-        var smoothness = computeSmoothnessScore();
 
-        if (timeInZone < 0 || smoothness < 0) {
-            return -1;
-        }
+        return computeLiveTimeInZonePercentage();
 
-        var cq = (timeInZone * 0.7) + (smoothness * 0.3);
-        return cq.toNumber();
     }
 
     function computeCQConfidence() as String {
