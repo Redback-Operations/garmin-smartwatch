@@ -1,25 +1,15 @@
 .run {
-    --run-fg: #17222d;
-    --run-muted: #4d5e6e;
-    --run-line: #d5dde5;
-    --run-surface: #ffffff;
-    max-width: 1120px;
-    margin: 0 auto;
+    /* Shared colours from index.css; they switch for dark mode there. */
+    --run-fg: var(--color-text);
+    --run-muted: var(--color-muted);
+    --run-line: var(--color-line);
+    --run-surface: var(--color-surface);
     display: flex;
     flex-direction: column;
     gap: 28px;
     text-align: left;
     color: var(--run-fg);
     font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-color-scheme: dark) {
-    .run {
-        --run-fg: #e6edf3;
-        --run-muted: #9db0c1;
-        --run-line: #334454;
-        --run-surface: #18222c;
-    }
 }
 
 .run h1 {
@@ -53,23 +43,22 @@
     gap: 6px;
 }
 
+/* Same look as the shared .btn-primary in index.css. */
 .run-export {
-    padding: 8px 14px;
-    border: 1px solid var(--run-fg);
-    border-radius: 8px;
-    background: var(--run-fg);
-    color: var(--run-surface);
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
     font: inherit;
+    font-weight: 600;
     cursor: pointer;
 }
 
 .run-export:hover {
-    text-decoration: underline;
-}
-
-.run-export:focus-visible {
-    outline: 2px solid var(--run-fg);
-    outline-offset: 3px;
+    border-color: var(--color-accent-hover);
+    background: var(--color-accent-hover);
 }
 
 .run-muted {
@@ -90,7 +79,7 @@
 .run-card {
     background: var(--run-surface);
     border: 1px solid var(--run-line);
-    border-radius: 8px;
+    border-radius: var(--radius);
 }
 
 .run-tile {
