@@ -4,6 +4,7 @@ import sampleRun1 from "../../sample-data/R001_run1.json";
 import sampleRun2 from "../../sample-data/R001_run2.json";
 import type { RunData, RunPoint } from "../types/run";
 import { buildRunCsv } from "../utils/runCsv";
+import { NotFoundState } from "../components/PageState";
 import "./RunDetail.css";
 
 type Split = { km: number; durationSec: number; cadence: number | null; heartRate: number | null };
@@ -110,7 +111,12 @@ export default function RunDetail() {
   const run = sampleRuns[id];
 
   if (!run) {
-    return <h1>Run not found</h1>;
+    return (
+      <NotFoundState
+        title="Run not found"
+        message={`There is no run with the ID “${id}”. Check the link, or go back to the run review.`}
+      />
+    );
   }
 
   const cadenceData = run.points.map((point) => ({
