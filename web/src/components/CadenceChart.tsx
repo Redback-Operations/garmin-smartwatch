@@ -10,6 +10,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { formatCadenceValue, formatElapsedMinutes, formatPercentInZone } from "../utils/chartFormat";
+import "./CadenceChart.css";
 
 const TARGET_CADENCE = 160;
 const LOWER_LIMIT = TARGET_CADENCE * 0.95;
@@ -81,90 +83,34 @@ export default function CadenceChart({
   const percentageInZone = calculateTimeInZone(data);
 
   return (
-    <section
-      style={{
-        width: "100%",
-        maxWidth: "1000px",
-        margin: "24px auto",
-        padding: "24px",
-        backgroundColor: "#ffffff",
-        color: "#1f2937",
-        borderRadius: "12px",
-        border: "1px solid #e5e7eb",
-        boxSizing: "border-box",
-      }}
-    >
-      <h2 style={{ marginTop: 0, color: "#1f2937" }}>
-        Running Cadence Analysis
-      </h2>
-
-      <p style={{ color: "#64748b" }}>
-        Monitor running cadence over time and compare
-        performance against the target zone.
-      </p>
+    <section className="cadence-chart">
+      <div className="cadence-chart-heading">
+        <h2>Running Cadence Analysis</h2>
+        <p className="muted">
+          Monitor running cadence over time and compare
+          performance against the target zone.
+        </p>
+      </div>
 
       {/* Summary statistics */}
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fit, minmax(140px, 1fr))",
-          gap: "16px",
-          marginBottom: "24px",
-        }}
-      >
-        <div
-          style={{
-            backgroundColor: "#f8fafc",
-            padding: "16px",
-            borderRadius: "8px",
-            border: "1px solid #e2e8f0",
-            textAlign: "center",
-          }}
-        >
-          <strong>Target Cadence</strong>
-          <p style={{ fontSize: "22px", margin: "8px 0 0" }}>
-            {TARGET_CADENCE} SPM
-          </p>
+      <div className="cadence-chart-stats">
+        <div className="cadence-chart-stat">
+          <span className="cadence-chart-stat-label">Target Cadence</span>
+          <span className="cadence-chart-stat-value">{TARGET_CADENCE} SPM</span>
         </div>
 
-        <div
-          style={{
-            backgroundColor: "#f8fafc",
-            padding: "16px",
-            borderRadius: "8px",
-            border: "1px solid #e2e8f0",
-            textAlign: "center",
-          }}
-        >
-          <strong>Target Zone</strong>
-          <p style={{ fontSize: "22px", margin: "8px 0 0" }}>
+        <div className="cadence-chart-stat">
+          <span className="cadence-chart-stat-label">Target Zone</span>
+          <span className="cadence-chart-stat-value">
             {LOWER_LIMIT} – {UPPER_LIMIT} SPM
-          </p>
+          </span>
         </div>
 
-        <div
-          style={{
-            backgroundColor: "#f0fdf4",
-            padding: "16px",
-            borderRadius: "8px",
-            border: "1px solid #bbf7d0",
-            textAlign: "center",
-          }}
-        >
-          <strong>Time in Target Zone</strong>
-          <p
-            style={{
-              fontSize: "22px",
-              margin: "8px 0 0",
-              color: "#15803d",
-              fontWeight: "bold",
-            }}
-          >
-            {percentageInZone === null
-              ? "N/A"
-              : `${percentageInZone.toFixed(1)}%`}
-          </p>
+        <div className="cadence-chart-stat is-highlight">
+          <span className="cadence-chart-stat-label">Time in Target Zone</span>
+          <span className="cadence-chart-stat-value">
+            {formatPercentInZone(percentageInZone)}
+          </span>
         </div>
       </div>
 
@@ -207,7 +153,16 @@ export default function CadenceChart({
             }}
           />
 
-          <Tooltip />
+          <Tooltip
+            contentStyle={{
+              background: "var(--color-surface)",
+              border: "1px solid var(--color-line)",
+              borderRadius: "var(--radius)",
+              color: "var(--color-text)",
+            }}
+            labelFormatter={(label) => formatElapsedMinutes(label)}
+            formatter={(value) => [formatCadenceValue(value), "Cadence"]}
+          />
 
           <Legend verticalAlign="top" />
 
@@ -224,7 +179,11 @@ export default function CadenceChart({
             y={TARGET_CADENCE}
             stroke="#16a34a"
             strokeDasharray="5 5"
-            label="Target: 160"
+            label={{
+              value: `Target: ${TARGET_CADENCE}`,
+              position: "insideTopRight",
+              fill: "#16a34a",
+            }}
           />
 
           <Line
@@ -241,24 +200,9 @@ export default function CadenceChart({
       </ResponsiveContainer>
 
       {/* Target zone legend */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: "8px",
-          marginTop: "12px",
-        }}
-      >
-        <span
-          style={{
-            width: "18px",
-            height: "12px",
-            backgroundColor: "#bbf7d0",
-            border: "1px solid #22c55e",
-          }}
-        />
-        <span>Target zone (152–168 SPM)</span>
+      <div className="cadence-chart-zone-key">
+        <span className="cadence-chart-zone-swatch" aria-hidden="true" />
+        <span>Target zone ({LOWER_LIMIT}–{UPPER_LIMIT} SPM)</span>
       </div>
     </section>
   );

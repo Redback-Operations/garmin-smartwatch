@@ -1,0 +1,107 @@
+/* Uses the shared colours from index.css so the chart follows light and dark mode. */
+.cadence-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+  padding: 22px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.cadence-chart-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cadence-chart-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.cadence-chart-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+/* Time in target zone is the zone result, so it uses the zone green (as on the watch). */
+.cadence-chart-stat.is-highlight {
+  background: var(--color-zone-soft);
+  border-color: var(--color-zone);
+}
+
+.cadence-chart-stat-label {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.cadence-chart-stat-value {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.cadence-chart-stat.is-highlight .cadence-chart-stat-value {
+  color: var(--color-zone);
+}
+
+/* Recharts sets these as SVG attributes; CSS overrides them for dark mode. */
+.cadence-chart .recharts-cartesian-grid line {
+  stroke: var(--color-line);
+}
+
+.cadence-chart .recharts-cartesian-axis-line,
+.cadence-chart .recharts-cartesian-axis-tick-line {
+  stroke: var(--color-muted);
+}
+
+.cadence-chart .recharts-cartesian-axis-tick-value,
+.cadence-chart .recharts-cartesian-axis .recharts-label {
+  fill: var(--color-muted);
+}
+
+/* The blue cadence line is too dark on the dark card; use a lighter blue there.
+   Recharts sets the legend colour inline, so it needs !important. */
+@media (prefers-color-scheme: dark) {
+  .cadence-chart .recharts-line-curve,
+  .cadence-chart .recharts-legend-item path {
+    stroke: #6ea8ff;
+  }
+
+  .cadence-chart .recharts-line-dot,
+  .cadence-chart .recharts-active-dot circle {
+    fill: #6ea8ff;
+  }
+
+  .cadence-chart .recharts-legend-item-text {
+    color: #6ea8ff !important;
+  }
+}
+
+.cadence-chart-zone-key {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--color-muted);
+}
+
+.cadence-chart-zone-swatch {
+  width: 18px;
+  height: 12px;
+  background: rgb(34 197 94 / 30%);
+  border: 1px solid #22c55e;
+}
