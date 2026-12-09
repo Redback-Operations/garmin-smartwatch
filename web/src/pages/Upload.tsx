@@ -1,5 +1,6 @@
 import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
 import "./Upload.css";
+import { readFitFile } from "../utils/readFitFile";
 
 function UploadIcon() {
   return (
@@ -74,11 +75,29 @@ export default function Upload() {
     selectFile(event.target.files?.[0]);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setNotice(
-      "Your FIT file and runner are ready. File transfer will be available when the upload service is connected.",
-    );
+    if (!file) return;
+
+    // WEB-05: read the FIT file here in the browser and remove private data.
+    // Saving the run is WEB-08, so for now we only show what was read.
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const run = readFitFile(bytes, runnerId.trim());
+      const kilometres = (run.distance_m / 1000).toFixed(2);
+      setError("");
+      setNotice(
+        `Read ${run.points.length} data points (${kilometres} km, avg cadence ${run.avg_cadence_spm} spm). ` +
+          "GPS and the watch serial number were removed. Saving will be available when the upload service is connected.",
+      );
+    } catch (readError) {
+      setNotice("");
+      if (readError instanceof Error) {
+        setError(readError.message);
+      } else {
+        setError("Could not read this FIT file.");
+      }
+    }
   }
 
   return (
