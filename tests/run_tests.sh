@@ -15,7 +15,7 @@ if [[ $# -gt 1 ]]; then usage >&2; exit 2; fi
 
 
 # Resolve the repository root relative to this script in tests/.
-PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
+PROJECT_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 cd "$PROJECT_ROOT"
 
 # Use python3 by default and allow a custom interpreter.
@@ -39,11 +39,15 @@ set +e
 {
     printf 'Garmin source-regression checks\nUTC: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     printf 'Project: %s\nPattern: %s\n' "${PROJECT_ROOT##*/}" "$PATTERN"
-    # Record the commit and local changes when Git is available.
-    if command -v git >/dev/null 2>&1 && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    # Only record Git metadata from the Garmin project repository.
+    if command -v git >/dev/null 2>&1 &&
+        GIT_ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" &&
+        [[ "$GIT_ROOT" == "$PROJECT_ROOT" ]]; then
         printf 'Commit: '; git rev-parse HEAD
         printf 'Working tree changes (tests use these local files):\n'
         git status --short
+    else
+        printf 'Git metadata skipped: project is not a standalone Git repository.\n'
     fi
     "$PYTHON_BIN" -u - "$PATTERN" <<'PY'
 import sys
