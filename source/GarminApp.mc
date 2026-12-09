@@ -687,11 +687,15 @@ class GarminApp extends Application.AppBase {
                 System.println("[ACTIVITY] Calories: " + _sessionCalories.toString() + " kcal");
             }
             
-            if (info.currentHeartRate != null) {
-                // For now, use current heart rate as average (could be enhanced with history tracking)
-                _avgHeartRate = info.currentHeartRate;
-                _peakHeartRate = info.currentHeartRate;
-                System.println("[ACTIVITY] Heart Rate: " + _avgHeartRate.toString() + " bpm");
+            // WCH-20: use Garmin's session average and maximum heart rate
+            if (info.averageHeartRate != null) {
+                _avgHeartRate = info.averageHeartRate;
+                System.println("[ACTIVITY] Average Heart Rate: " + _avgHeartRate.toString() + " bpm");
+            }
+
+            if (info.maxHeartRate != null) {
+                _peakHeartRate = info.maxHeartRate;
+                System.println("[ACTIVITY] Peak Heart Rate: " + _peakHeartRate.toString() + " bpm");
             }
         }
     }
