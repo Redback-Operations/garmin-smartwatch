@@ -18,7 +18,7 @@ class ProfilePickerDelegate extends WatchUi.PickerDelegate {
         } 
         else if (_type == :prof_speed || _type == :profile_speed) { 
             app.setUserSpeed(selectedValue.toFloat());
-            System.println("Speed saved to App: " + selectedValue);
+            ReleaseLogger.debug("Speed saved to App: " + selectedValue);
         }
 
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
