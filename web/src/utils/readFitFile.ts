@@ -122,9 +122,11 @@ export function readFitFile(bytes: Uint8Array, runnerId: string): RunData {
   }
 
   // 4. The run summary (no GPS, no serial number, no name)
+  // If the watch did not record cadence or heart rate, keep it empty (null),
+  // so the page shows "No data" instead of a wrong 0
   let averageCadence = toStepsPerMinute(session.avgRunningCadence, session.avgFractionalCadence);
-  if (averageCadence === null) {
-    averageCadence = 0;
+  if (averageCadence !== null) {
+    averageCadence = Math.round(averageCadence);
   }
 
   let deviceModel = "Unknown watch";
@@ -139,8 +141,8 @@ export function readFitFile(bytes: Uint8Array, runnerId: string): RunData {
     start_time: formatTime(session.startTime as Date),
     duration_s: Math.round(numberOrNull(session.totalTimerTime) ?? 0),
     distance_m: Math.round(numberOrNull(session.totalDistance) ?? 0),
-    avg_cadence_spm: Math.round(averageCadence),
-    avg_heart_rate: numberOrNull(session.avgHeartRate) ?? 0,
+    avg_cadence_spm: averageCadence,
+    avg_heart_rate: numberOrNull(session.avgHeartRate),
     height_m: numberOrNull(profile?.height),
     body_mass_kg: numberOrNull(profile?.weight),
     points: points,

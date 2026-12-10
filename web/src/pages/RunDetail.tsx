@@ -148,8 +148,8 @@ export default function RunDetail() {
       <section className="run-tiles" aria-label="Summary">
         <Tile label="Distance" value={`${(run.distance_m / 1000).toFixed(2)} km`} />
         <Tile label="Time" value={formatDuration(run.duration_s)} />
-        <Tile label="Avg cadence" value={`${run.avg_cadence_spm} spm`} />
-        <Tile label="Avg heart rate" value={`${run.avg_heart_rate} bpm`} />
+        <Tile label="Avg cadence" value={show(run.avg_cadence_spm, "spm")} />
+        <Tile label="Avg heart rate" value={show(run.avg_heart_rate, "bpm")} />
       </section>
 
       <CadenceChart data={cadenceData} />
