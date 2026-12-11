@@ -45,7 +45,7 @@ class AdvancedViewDelegate extends WatchUi.BehaviorDelegate {
 
             // 1. IS IT A LONG PRESS?
             if (pressDuration >= _longPressThreshold) {
-                System.println("[AdvancedView] Long press UP -> Settings");
+                ReleaseLogger.debug("[AdvancedView] Long press UP -> Settings");
                 pushSettingsView();
                 _lastUpReleaseTime = 0; 
                 return true;
@@ -53,14 +53,14 @@ class AdvancedViewDelegate extends WatchUi.BehaviorDelegate {
 
             // 2. IS IT A DOUBLE CLICK?
             if (_lastUpReleaseTime != 0 && (currentTime - _lastUpReleaseTime) < _doubleClickThreshold) {
-                System.println("[AdvancedView] Double click UP -> Vibration Toggle");
+                ReleaseLogger.debug("[AdvancedView] Double click UP -> Vibration Toggle");
                 toggleVibration();
                 _lastUpReleaseTime = 0; 
                 return true;
             }
 
             // 3. IT IS A SINGLE CLICK (Wait for double, or let them swipe/press down to leave)
-            System.println("[AdvancedView] Single click UP -> Waiting for double...");
+            ReleaseLogger.debug("[AdvancedView] Single click UP -> Waiting for double...");
             _lastUpReleaseTime = currentTime;
             return true;
         }
@@ -82,7 +82,7 @@ class AdvancedViewDelegate extends WatchUi.BehaviorDelegate {
         
         app.setVibrationEnabled(newEnabled);
 
-        System.println("[AdvancedView] Vibration toggled: " + newEnabled.toString());
+        ReleaseLogger.debug("[AdvancedView] Vibration toggled: " + newEnabled.toString());
 
         // Push the VibrationView using the boolean (since your initialize expects true/false)
         WatchUi.pushView(
@@ -97,14 +97,14 @@ class AdvancedViewDelegate extends WatchUi.BehaviorDelegate {
         
         // Swipe DOWN - Back to SimpleView, sliding down to match the gesture
         if (direction == WatchUi.SWIPE_DOWN) {
-            System.println("[UI] Swiped down to SimpleView");
+            ReleaseLogger.debug("[UI] Swiped down to SimpleView");
             WatchUi.popView(WatchUi.SLIDE_DOWN);
             return true;
         }
 
         // Swipe UP - Back to SimpleView, sliding up to match the gesture
         if (direction == WatchUi.SWIPE_UP) {
-            System.println("[UI] Swiped up to SimpleView");
+            ReleaseLogger.debug("[UI] Swiped up to SimpleView");
             WatchUi.popView(WatchUi.SLIDE_UP);
             return true;
         }
@@ -124,8 +124,14 @@ class AdvancedViewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function pushSettingsView() as Void {
-        WatchUi.switchToView(new SettingsView(), new SettingsMenuDelegate(), WatchUi.SLIDE_UP);
-    }
+    var settingsView = new SettingsView();
+
+    WatchUi.switchToView(
+        settingsView,
+        new SettingsMenuDelegate(settingsView),
+        WatchUi.SLIDE_UP
+    );
+}
 
     function pushSimpleView() as Void {
         WatchUi.popView(WatchUi.SLIDE_DOWN);

@@ -56,39 +56,32 @@ class ResetSettingsView extends WatchUi.View {
 
     function selectCurrentOption() {
 
-        if (_screenState == 0) {
-            openConfirmScreen();
-            return;
-        }
-
-        if (_screenState == 1) {
-            if (_selectedButton == 0) {
-                resetAllSettings();
-                _screenState = 2;
-            } else {
-                _screenState = 0;
-            }
-
-            WatchUi.requestUpdate();
-            return;
-        }
-
-        if (_screenState == 2) {
-            WatchUi.popView(WatchUi.SLIDE_RIGHT);
-            return;
-        }
+    if (_screenState == 0) {
+        openConfirmScreen();
+        return;
     }
 
-    function handleBack() {
-        if (_screenState == 2) {
-            WatchUi.popView(WatchUi.SLIDE_RIGHT);
-        } else if (_screenState == 1) {
-            _screenState = 0;
+    if (_screenState == 1) {
+        if (_selectedButton == 0) {
+            resetAllSettings();
+            _screenState = 2;
             WatchUi.requestUpdate();
         } else {
             WatchUi.popView(WatchUi.SLIDE_RIGHT);
         }
+
+        return;
     }
+
+    if (_screenState == 2) {
+        WatchUi.popView(WatchUi.SLIDE_RIGHT);
+        return;
+    }
+}
+
+   function handleBack() {
+    WatchUi.popView(WatchUi.SLIDE_RIGHT);
+}
 
     function resetAllSettings() {
         var app = Application.getApp() as GarminApp;
@@ -97,7 +90,7 @@ class ResetSettingsView extends WatchUi.View {
             app.resetAllSettings();
         }
 
-        System.println("[RESET] All settings restored to default");
+        ReleaseLogger.debug("[RESET] All settings restored to default");
     }
 
     // ---------------------------------------------------------

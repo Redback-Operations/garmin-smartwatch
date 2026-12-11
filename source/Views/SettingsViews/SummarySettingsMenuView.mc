@@ -102,72 +102,44 @@ class SummarySettingsMenuView extends WatchUi.View {
         drawButtons(dc, (screenH * 0.55).toNumber());
     }
 
+
 function drawButtons(dc as Dc, startY) {
-        var centerX = dc.getWidth() / 2;
+    var centerX = dc.getWidth() / 2;
+    var buttonW = (dc.getWidth() * 0.38).toNumber();
+    var buttonH = (dc.getHeight() * 0.12).toNumber();
+    var radius = 8;
+    var spacing = 15;
 
-        // Reduced width to ~38% so two buttons and a gap can fit horizontally
-        var buttonW = (dc.getWidth() * 0.38).toNumber();
-        var buttonH = (dc.getHeight() * 0.12).toNumber();
-        var radius = 8;
-        var spacing = 15; // Gap between the buttons
+    var yesX = centerX - buttonW - (spacing / 2);
+    var noX = centerX + (spacing / 2);
+    var buttonY = startY;
 
-        // Calculate horizontal positions relative to the center
-        var yesX = centerX - buttonW - (spacing / 2);
-        var noX = centerX + (spacing / 2);
+    drawButton(
+        dc,
+        yesX,
+        buttonY,
+        buttonW,
+        buttonH,
+        radius,
+        _selectedButton == 0 ? Graphics.COLOR_GREEN : Graphics.COLOR_DK_GRAY,
+        _selectedButton == 0 ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE,
+        "YES"
+    );
 
-        // Both buttons now share the exact same Y coordinate
-        var buttonY = startY;
+    drawButton(
+        dc,
+        noX,
+        buttonY,
+        buttonW,
+        buttonH,
+        radius,
+        _selectedButton == 1 ? Graphics.COLOR_GREEN : Graphics.COLOR_DK_GRAY,
+        _selectedButton == 1 ? Graphics.COLOR_BLACK : Graphics.COLOR_WHITE,
+        "NO"
+    );
+}
 
-        if (_selectedButton == 0) {
-            drawButton(
-                dc,
-                yesX,
-                buttonY,
-                buttonW,
-                buttonH,
-                radius,
-                Graphics.COLOR_DK_GRAY,
-                Graphics.COLOR_WHITE,
-                "YES"
-            );
 
-            drawButton(
-                dc,
-                noX,
-                buttonY,
-                buttonW,
-                buttonH,
-                radius,
-                Graphics.COLOR_GREEN,
-                Graphics.COLOR_BLACK,
-                "NO"
-            );
-        } else {
-            drawButton(
-                dc,
-                yesX,
-                buttonY,
-                buttonW,
-                buttonH,
-                radius,
-                0x4A4A4A,
-                Graphics.COLOR_WHITE,
-                "YES"
-            );
-
-            drawButton(
-                dc,
-                noX,
-                buttonY,
-                buttonW,
-                buttonH,
-                radius,
-                Graphics.COLOR_GREEN,
-                Graphics.COLOR_BLACK,
-                "NO"
-            );
-        }
-    }
 
     function moveSelectionUp() {
         if (_screenState == 1) {
@@ -185,39 +157,39 @@ function drawButtons(dc as Dc, startY) {
 
     function selectCurrentOption() {
 
-        if (_screenState == 0) {
-            openConfirmScreen();
-            return;
-        }
-
-        if (_screenState == 1) {
-            if (_selectedButton == 0) {
-                System.println("[BUTTON 0]");
-                _screenState = 0;
-                WatchUi.pushView(
-                    new WorkOutSummarySettingsView(),
-                    new WorkOutSummarySettingsViewDelegate(),
-                    WatchUi.SLIDE_DOWN
-                );
-            } else {
-                _screenState = 0;
-                System.println("[BUTTON 1]");
-            }
-            WatchUi.requestUpdate();
-            return;
-        }
+    if (_screenState == 0) {
+        openConfirmScreen();
+        return;
     }
 
-    function handleBack() {
-        if (_screenState == 2) {
-            WatchUi.popView(WatchUi.SLIDE_RIGHT);
-        } else if (_screenState == 1) {
-            _screenState = 0;
-            WatchUi.requestUpdate();
+    if (_screenState == 1) {
+
+        if (_selectedButton == 0) {
+
+            ReleaseLogger.debug("[BUTTON 0]");
+
+            WatchUi.pushView(
+                new WorkOutSummarySettingsView(),
+                new WorkOutSummarySettingsViewDelegate(),
+                WatchUi.SLIDE_DOWN
+            );
+
         } else {
+
+            ReleaseLogger.debug("[BUTTON 1]");
+
             WatchUi.popView(WatchUi.SLIDE_RIGHT);
         }
+
+        return;
     }
+}
+
+
+
+   function handleBack() {
+    WatchUi.popView(WatchUi.SLIDE_RIGHT);
+}
 
     function drawSummaryOpenScreen(dc as Dc) {
         // Makes screen black and clears it
