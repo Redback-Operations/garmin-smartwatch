@@ -720,15 +720,18 @@ class GarminApp extends Application.AppBase {
                 ReleaseLogger.debug("[ACTIVITY] Calories: " + _sessionCalories.toString() + " kcal");
             }
             
-            if (info.currentHeartRate != null) {
-                // For now, use current heart rate as average (could be enhanced with history tracking)
-                _avgHeartRate = info.currentHeartRate;
-                _peakHeartRate = info.currentHeartRate;
-                ReleaseLogger.debug("[ACTIVITY] Heart Rate: " + _avgHeartRate.toString() + " bpm");
+            // WCH-20: use Garmin's session average and maximum heart rate
+            if (info.averageHeartRate != null) {
+                _avgHeartRate = info.averageHeartRate;
+                ReleaseLogger.debug("[ACTIVITY] Average Heart Rate: " + _avgHeartRate.toString() + " bpm");
+            }
+
+                       if (info.maxHeartRate != null) {
+                _peakHeartRate = info.maxHeartRate;
+                ReleaseLogger.debug("[ACTIVITY] Peak Heart Rate: " + _peakHeartRate.toString() + " bpm");
             }
         }
     }
-
    function updateCadenceBarAvg() as Void {
         if (_sessionState != RECORDING) { 
             return;
