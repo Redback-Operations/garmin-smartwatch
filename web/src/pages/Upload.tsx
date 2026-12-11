@@ -85,9 +85,13 @@ export default function Upload() {
       const bytes = new Uint8Array(await file.arrayBuffer());
       const run = readFitFile(bytes, runnerId.trim());
       const kilometres = (run.distance_m / 1000).toFixed(2);
+      let cadenceText = "no cadence data";
+      if (run.avg_cadence_spm !== null) {
+        cadenceText = `avg cadence ${run.avg_cadence_spm} spm`;
+      }
       setError("");
       setNotice(
-        `Read ${run.points.length} data points (${kilometres} km, avg cadence ${run.avg_cadence_spm} spm). ` +
+        `Read ${run.points.length} data points (${kilometres} km, ${cadenceText}). ` +
           "GPS and the watch serial number were removed. Saving will be available when the upload service is connected.",
       );
     } catch (readError) {
