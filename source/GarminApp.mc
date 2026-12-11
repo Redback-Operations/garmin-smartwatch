@@ -4,6 +4,7 @@ import Toybox.WatchUi;
 import Toybox.Timer;
 import Toybox.Activity;
 import Toybox.ActivityRecording;
+import Toybox.FitContributor;
 import Toybox.Position;
 import Toybox.System;
 import Toybox.Application.Storage;
@@ -22,7 +23,7 @@ class GarminApp extends Application.AppBase {
     const FEEDBACK_HELD_THRESHOLD_PERCENT = 70;
     const FEEDBACK_GRAPH_MAX_SAMPLES = 240;
     const FEEDBACK_GRAPH_SAMPLE_INTERVAL_SECONDS = 5;
-    const DEBUG_MODE = true;
+    const DEBUG_MODE = BuildConfig.DEBUG_ENABLED;
 
     // Property keys for persistent storage
     const PROP_USER_HEIGHT = "userHeight";
@@ -51,6 +52,9 @@ class GarminApp extends Application.AppBase {
 
     var globalTimer;
     var activitySession; // Garmin activity recording session
+
+    private var _fitTargetCadenceField = null;
+    private var _fitFeedbackVisibleField = null;
     
     enum SessionState {
         IDLE,
@@ -151,12 +155,12 @@ class GarminApp extends Application.AppBase {
 
     function initialize() {
         AppBase.initialize();
-        System.println("[INFO] App initialized");
+        ReleaseLogger.debug("[INFO] App initialized");
         activitySession = null;
     }
 
     function onStart(state as Dictionary?) as Void {
-        System.println("[INFO] App starting");
+        ReleaseLogger.debug("[INFO] App starting");
         //Logger.logMemoryStats("Startup");
         
         // Load saved settings from persistent storage
@@ -167,7 +171,7 @@ class GarminApp extends Application.AppBase {
     }
 
     function onStop(state as Dictionary?) as Void {
-        System.println("[INFO] App stopping");
+        ReleaseLogger.debug("[INFO] App stopping");
 
         stopGpsTracking();
 
@@ -180,7 +184,7 @@ class GarminApp extends Application.AppBase {
                 }
 
                 if (activitySession.save()) {
-                    System.println("[INFO] Active activity saved during shutdown");
+                    ReleaseLogger.debug("[INFO] Active activity saved during shutdown");
                 } else {
                     System.println("[ERROR] Garmin rejected the shutdown save; discarding session");
                     activitySession.discard();
@@ -195,6 +199,8 @@ class GarminApp extends Application.AppBase {
             }
             activitySession = null;
         }
+        _fitTargetCadenceField = null;
+        _fitFeedbackVisibleField = null;
         
         if(globalTimer != null){
             globalTimer.stop();
@@ -207,11 +213,11 @@ class GarminApp extends Application.AppBase {
 
     function startRecording() as Boolean {
         if (_sessionState != IDLE || activitySession != null) {
-            System.println("[INFO] Cannot start - another session is active");
+            ReleaseLogger.debug("[INFO] Cannot start - another session is active");
             return false;
         }
 
-        System.println("[INFO] Starting activity session");
+        ReleaseLogger.debug("[INFO] Starting activity session");
 
         // Enable positioning before starting the FIT session so location records
         // are available from the beginning of the activity.
@@ -224,6 +230,27 @@ class GarminApp extends Application.AppBase {
                 :sport => ActivityRecording.SPORT_RUNNING,
                 :subSport => ActivityRecording.SUB_SPORT_GENERIC
             });
+
+            if (activitySession != null) {
+                _fitTargetCadenceField = activitySession.createField(
+                    "target_cadence",
+                    0,
+                    FitContributor.DATA_TYPE_UINT16,
+                    {
+                        :mesgType => FitContributor.MESG_TYPE_RECORD,
+                        :units => "spm"
+                    }
+                );
+
+                _fitFeedbackVisibleField = activitySession.createField(
+                    "feedback_visible",
+                    1,
+                    FitContributor.DATA_TYPE_UINT8,
+                    {
+                        :mesgType => FitContributor.MESG_TYPE_RECORD
+                    }
+                );
+            }
 
             if (activitySession == null || !activitySession.start()) {
                 System.println("[ERROR] Garmin rejected the activity start");
@@ -238,9 +265,9 @@ class GarminApp extends Application.AppBase {
             return false;
         }
 
-        System.println("[INFO] Garmin activity session started");
+        ReleaseLogger.debug("[INFO] Garmin activity session started");
 
-        System.println("[INFO] Haptic Feedback: HIGH");
+        ReleaseLogger.debug("[INFO] Haptic Feedback: HIGH");
         triggerHapticFeedback();
 
         // Reset cadence monitoring data
@@ -276,17 +303,17 @@ class GarminApp extends Application.AppBase {
         }
 
         _sessionState = RECORDING;
-        System.println("[INFO] Starting cadence monitoring");
+        ReleaseLogger.debug("[INFO] Starting cadence monitoring");
         return true;
     }
 
     function pauseRecording() as Boolean {
         if (_sessionState != RECORDING) {
-            System.println("[INFO] Cannot pause - not recording");
+            ReleaseLogger.debug("[INFO] Cannot pause - not recording");
             return false;
         }
 
-        System.println("[INFO] Pausing activity session");
+        ReleaseLogger.debug("[INFO] Pausing activity session");
         
         // Pause Garmin activity session
         try {
@@ -298,7 +325,7 @@ class GarminApp extends Application.AppBase {
             System.println("[ERROR] Activity pause failed: " + ex.getErrorMessage());
             return false;
         }
-        System.println("[INFO] Garmin activity session paused");
+        ReleaseLogger.debug("[INFO] Garmin activity session paused");
         
         _lastPauseTime = System.getTimer();
         _sessionState = PAUSED;
@@ -307,11 +334,11 @@ class GarminApp extends Application.AppBase {
 
     function resumeRecording() as Boolean {
         if (_sessionState != PAUSED) {
-            System.println("[INFO] Cannot resume - not paused");
+            ReleaseLogger.debug("[INFO] Cannot resume - not paused");
             return false;
         }
 
-        System.println("[INFO] Resuming activity session");
+        ReleaseLogger.debug("[INFO] Resuming activity session");
         
         // Resume Garmin activity session
         try {
@@ -323,7 +350,7 @@ class GarminApp extends Application.AppBase {
             System.println("[ERROR] Activity resume failed: " + ex.getErrorMessage());
             return false;
         }
-        System.println("[INFO] Garmin activity session resumed");
+        ReleaseLogger.debug("[INFO] Garmin activity session resumed");
         
         if (_lastPauseTime != null) {
             _sessionPausedTime += System.getTimer() - _lastPauseTime;
@@ -336,11 +363,11 @@ class GarminApp extends Application.AppBase {
 
     function stopRecording() as Boolean {
         if (_sessionState == IDLE || _sessionState == STOPPED) {
-            System.println("[INFO] No active session to stop");
+            ReleaseLogger.debug("[INFO] No active session to stop");
             return false;
         }
 
-        System.println("[INFO] Stopping activity session");
+        ReleaseLogger.debug("[INFO] Stopping activity session");
 
         // Activity.getActivityInfo() can be cleared as soon as Garmin stops the
         // recording. Freeze the final metrics for both workout and feedback
@@ -362,9 +389,9 @@ class GarminApp extends Application.AppBase {
             System.println("[ERROR] Activity stop failed: " + ex.getErrorMessage());
             return false;
         }
-        System.println("[INFO] Garmin activity session stopped");
+        ReleaseLogger.debug("[INFO] Garmin activity session stopped");
 
-        System.println("[INFO] Haptic Feedback: HIGH");
+        ReleaseLogger.debug("[INFO] Haptic Feedback: HIGH");
         triggerHapticFeedback();
 
 
@@ -382,7 +409,7 @@ class GarminApp extends Application.AppBase {
             _finalCQConfidence = computeCQConfidence();
             _finalCQTrend = computeCQTrend();
 
-            System.println(
+            ReleaseLogger.debug(
                 "[CADENCE QUALITY] Final CQ frozen at " +
                 cq.format("%d") + "% (" +
                 _finalCQTrend + ", " +
@@ -456,11 +483,11 @@ class GarminApp extends Application.AppBase {
         function saveSession() as Boolean {
 
             if (_sessionState != STOPPED) {
-                System.println("[INFO] Cannot save - session not stopped");
+                ReleaseLogger.debug("[INFO] Cannot save - session not stopped");
                 return false;
             }
 
-            System.println("[INFO] Saving activity session");
+            ReleaseLogger.debug("[INFO] Saving activity session");
 
             if (activitySession == null) {
                 System.println("[ERROR] Cannot save - activity session is missing");
@@ -483,6 +510,8 @@ class GarminApp extends Application.AppBase {
             }
 
             activitySession = null;
+            _fitTargetCadenceField = null;
+            _fitFeedbackVisibleField = null;
 
             // The settings summary is opened after resetSession(), when
             // Activity.getActivityInfo() no longer contains the completed run.
@@ -498,13 +527,13 @@ class GarminApp extends Application.AppBase {
             System.println("[WARN] No duration captured");
             }
 
-            System.println("[SAVE] Duration stored: " + _sessionDuration);
-            System.println("[SAVE] Distance stored: " + _sessionDistance);
+            ReleaseLogger.debug("[SAVE] Duration stored: " + _sessionDuration);
+            ReleaseLogger.debug("[SAVE] Distance stored: " + _sessionDistance);
 
            
            // resetSession();
 
-            System.println("[INFO] Ready for summary view");
+            ReleaseLogger.debug("[INFO] Ready for summary view");
             return true;
         }
 
@@ -512,11 +541,11 @@ class GarminApp extends Application.AppBase {
 
     function discardSession() as Boolean {
         if (_sessionState != STOPPED) {
-            System.println("[INFO] Cannot discard - session not stopped");
+            ReleaseLogger.debug("[INFO] Cannot discard - session not stopped");
             return false;
         }
 
-        System.println("[INFO] Discarding activity session");
+        ReleaseLogger.debug("[INFO] Discarding activity session");
         
         // Discard Garmin activity session
         if (activitySession == null) {
@@ -534,8 +563,10 @@ class GarminApp extends Application.AppBase {
             return false;
         }
 
-        System.println("[INFO] Garmin activity session discarded");
+        ReleaseLogger.debug("[INFO] Garmin activity session discarded");
         activitySession = null;
+        _fitTargetCadenceField = null;
+        _fitFeedbackVisibleField = null;
         resetSession();
         return true;
     }
@@ -543,6 +574,8 @@ class GarminApp extends Application.AppBase {
     // Best-effort cleanup used only after a recording session fails to start.
     // Never let cleanup replace the original failure with another exception.
     function cleanupFailedSession() as Void {
+        _fitTargetCadenceField = null;
+        _fitFeedbackVisibleField = null;
         if (activitySession == null) {
             return;
         }
@@ -559,7 +592,7 @@ class GarminApp extends Application.AppBase {
     }
 
     function resetSession() as Void {
-        System.println("[INFO] Resetting session");
+        ReleaseLogger.debug("[INFO] Resetting session");
 
         stopGpsTracking();
         
@@ -609,7 +642,7 @@ class GarminApp extends Application.AppBase {
                 method(:onPosition)
             );
             _gpsTrackingEnabled = true;
-            System.println("[GPS] Location tracking enabled; waiting for fix");
+            ReleaseLogger.debug("[GPS] Location tracking enabled; waiting for fix");
         } catch (ex) {
             _gpsTrackingEnabled = false;
             System.println("[GPS] Unable to enable location tracking: " + ex.getErrorMessage());
@@ -628,7 +661,7 @@ class GarminApp extends Application.AppBase {
         }
 
         _gpsTrackingEnabled = false;
-        System.println("[GPS] Location tracking disabled");
+        ReleaseLogger.debug("[GPS] Location tracking disabled");
     }
 
     function onPosition(info as Position.Info) as Void {
@@ -640,7 +673,7 @@ class GarminApp extends Application.AppBase {
         }
 
         if (_gpsQuality != previousQuality) {
-            System.println("[GPS] Fix quality changed: " + getGpsStatus());
+            ReleaseLogger.debug("[GPS] Fix quality changed: " + getGpsStatus());
         }
     }
 
@@ -669,37 +702,36 @@ class GarminApp extends Application.AppBase {
         if (info != null) {
             if (info.timerTime != null) {
                 _sessionDuration = info.timerTime;
-                System.println("[ACTIVITY] Duration: " + (_sessionDuration / 1000).toString() + " seconds");
+                ReleaseLogger.debug("[ACTIVITY] Duration: " + (_sessionDuration / 1000).toString() + " seconds");
             }
             
             if (info.elapsedDistance != null) {
                 _sessionDistance = info.elapsedDistance;
-                System.println("[ACTIVITY] Distance: " + (_sessionDistance / 1000.0).format("%.2f") + " km");
+                ReleaseLogger.debug("[ACTIVITY] Distance: " + (_sessionDistance / 1000.0).format("%.2f") + " km");
             }
 
             if (info.averageCadence != null) {
                 _sessionAverageCadence = info.averageCadence;
-                System.println("[ACTIVITY] Average cadence: " + _sessionAverageCadence.toString() + " spm");
+                ReleaseLogger.debug("[ACTIVITY] Average cadence: " + _sessionAverageCadence.toString() + " spm");
             }
 
             if (info.calories != null) {
                 _sessionCalories = info.calories;
-                System.println("[ACTIVITY] Calories: " + _sessionCalories.toString() + " kcal");
+                ReleaseLogger.debug("[ACTIVITY] Calories: " + _sessionCalories.toString() + " kcal");
             }
             
             // WCH-20: use Garmin's session average and maximum heart rate
             if (info.averageHeartRate != null) {
                 _avgHeartRate = info.averageHeartRate;
-                System.println("[ACTIVITY] Average Heart Rate: " + _avgHeartRate.toString() + " bpm");
+                ReleaseLogger.debug("[ACTIVITY] Average Heart Rate: " + _avgHeartRate.toString() + " bpm");
             }
 
-            if (info.maxHeartRate != null) {
+                       if (info.maxHeartRate != null) {
                 _peakHeartRate = info.maxHeartRate;
-                System.println("[ACTIVITY] Peak Heart Rate: " + _peakHeartRate.toString() + " bpm");
+                ReleaseLogger.debug("[ACTIVITY] Peak Heart Rate: " + _peakHeartRate.toString() + " bpm");
             }
         }
     }
-
    function updateCadenceBarAvg() as Void {
         if (_sessionState != RECORDING) { 
             return;
@@ -714,14 +746,24 @@ class GarminApp extends Application.AppBase {
             updateFeedbackSession(info);
         }
 
+        if (_fitTargetCadenceField != null) {
+            _fitTargetCadenceField.setData(getTargetCadence());
+        }
+
+        if (_fitFeedbackVisibleField != null) {
+            _fitFeedbackVisibleField.setData(
+                isFeedbackHidden() ? 0 : 1
+            );
+        }
+
         if (info == null || info.currentCadence == null) {
             _missingCadenceCount++;
             _secondsSinceLastAlert = 0;
-            System.println("[DEBUG] Cadence data is unavailable");
+            ReleaseLogger.debug("[DEBUG] Cadence data is unavailable");
             return;
         }
 
-    System.println("[DEBUG] currentCadence = " + info.currentCadence.toString());
+    ReleaseLogger.debug("[DEBUG] currentCadence = " + info.currentCadence.toString());
 
     var current = info.currentCadence.toNumber();
     updateCadenceHistory(info.currentCadence.toFloat());
@@ -745,7 +787,7 @@ class GarminApp extends Application.AppBase {
 
         if (_secondsSinceLastAlert >= 15) {
                 
-            System.println("[ALERT] Cadence out of zone! Current: " + current);
+            ReleaseLogger.debug("[ALERT] Cadence out of zone! Current: " + current);
             
             triggerHapticFeedback();
             
@@ -780,7 +822,7 @@ class GarminApp extends Application.AppBase {
         }
 
         if (_feedbackHiddenActive != wasHidden) {
-            System.println(
+            ReleaseLogger.debug(
                 _feedbackHiddenActive
                     ? "[FEEDBACK] Hidden window started"
                     : "[FEEDBACK] Hidden window ended"
@@ -891,7 +933,7 @@ class GarminApp extends Application.AppBase {
         Storage.setValue(PROP_SAVED_FEEDBACK_TARGET_MIN, getCalculatedMinCadence());
         Storage.setValue(PROP_SAVED_FEEDBACK_TARGET_MAX, getCalculatedMaxCadence());
         Storage.setValue(PROP_SAVED_FEEDBACK_AVAILABLE, true);
-        System.println("[FEEDBACK] Saved post-feedback summary");
+        ReleaseLogger.debug("[FEEDBACK] Saved post-feedback summary");
     }
 
     function hasSavedFeedbackSummaryData() as Boolean {
@@ -949,14 +991,14 @@ class GarminApp extends Application.AppBase {
 
     function toggleFeedbackMode() as Boolean {
         if (!isIdle()) {
-            System.println("[FEEDBACK] Mode can only be changed before a run");
+            ReleaseLogger.debug("[FEEDBACK] Mode can only be changed before a run");
             return _feedbackModeEnabled;
         }
 
         _feedbackModeEnabled = !_feedbackModeEnabled;
         resetFeedbackSession();
         saveSettings();
-        System.println(
+        ReleaseLogger.debug(
             "[FEEDBACK] Mode " + (_feedbackModeEnabled ? "ON" : "OFF")
         );
         return _feedbackModeEnabled;
@@ -1021,19 +1063,15 @@ class GarminApp extends Application.AppBase {
         _validCadenceSampleCount++;
       
         if (DEBUG_MODE) {
-            System.println("[CADENCE] " + newCadence);
+            ReleaseLogger.debug("[CADENCE] " + newCadence);
         }
         var cq = computeCadenceQualityScore();
 
         if (cq < 0) {
-            System.println(
-                "[CADENCE QUALITY] Warming up (" +
-                _cadenceCount.toString() + "/" +
-                MIN_CQ_SAMPLES.toString() + " samples)"
-            );
+            ReleaseLogger.debug("[CADENCE QUALITY] No valid cadence data");
         } else {
             if (DEBUG_MODE) {
-                System.println("[CADENCE QUALITY] CQ = " + cq.format("%d") + "%");
+                ReleaseLogger.debug("[CADENCE QUALITY] CQ = " + cq.format("%d") + "%");
             }
 
             _cqHistory.add(cq);
@@ -1050,16 +1088,12 @@ class GarminApp extends Application.AppBase {
     
     function computeTimeInZoneScore() as Number {
 
-        if (_cadenceCount < MIN_CQ_SAMPLES) {
-            return -1;
-        }
-
         return computeLiveTimeInZonePercentage();
+
     }
 
-    // Live adherence is useful from the first valid cadence sample. Cadence
-    // Quality still calls computeTimeInZoneScore(), which preserves its
-    // 30-sample warm-up before producing the research-oriented CQ metric.
+    // Time in range is available from the first valid cadence sample.
+
     function computeLiveTimeInZonePercentage() as Number {
 
         if (_cadenceCount == 0) {
@@ -1117,54 +1151,17 @@ class GarminApp extends Application.AppBase {
         referenceCadence = Math.round(referenceCadence);
         _targetCadence = clampTargetCadence(max(DEFAULT_TARGET_CADENCE, referenceCadence).toNumber());
         
-        System.println(
+        ReleaseLogger.debug(
         "[CADENCE] Target cadence: " +
         _targetCadence.toString() + " spm"
         );    
         
         }
 
-    function computeSmoothnessScore() as Number {
-        if (_cadenceCount < MIN_CQ_SAMPLES) {
-            return -1;
-        }
-
-        var totalDiff = 0.0;
-        var diffCount = 0;
-
-        for (var i = 1; i < MAX_BARS; i++) {
-            var prev = _cadenceHistory[i - 1];
-            var curr = _cadenceHistory[i];
-
-            if (prev != null && curr != null) {
-                totalDiff += abs(curr - prev);
-                diffCount++;
-            }
-        }
-
-        if (diffCount == 0) {
-            return -1;
-        }
-
-        var avgDiff = totalDiff / diffCount;
-        var rawScore = 100 - (avgDiff * 10);
-
-        if (rawScore < 0) { rawScore = 0; }
-        if (rawScore > 100) { rawScore = 100; }
-
-        return rawScore;
-    }
-
     function computeCadenceQualityScore() as Number {
-        var timeInZone = computeTimeInZoneScore();
-        var smoothness = computeSmoothnessScore();
 
-        if (timeInZone < 0 || smoothness < 0) {
-            return -1;
-        }
+        return computeLiveTimeInZonePercentage();
 
-        var cq = (timeInZone * 0.7) + (smoothness * 0.3);
-        return cq.toNumber();
     }
 
     function computeCQConfidence() as String {
@@ -1207,28 +1204,28 @@ class GarminApp extends Application.AppBase {
             return;
         }
 
-        System.println("===== DIAGNOSTIC RUN SUMMARY =====");
-        System.println("Final CQ: " +
+        ReleaseLogger.debug("===== DIAGNOSTIC RUN SUMMARY =====");
+        ReleaseLogger.debug("Final CQ: " +
             (_finalCQ != null ? _finalCQ.format("%d") + "%" : "N/A"));
-        System.println("CQ Confidence: " +
+        ReleaseLogger.debug("CQ Confidence: " +
             (_finalCQConfidence != null ? _finalCQConfidence : "N/A"));
-        System.println("CQ Trend: " +
+        ReleaseLogger.debug("CQ Trend: " +
             (_finalCQTrend != null ? _finalCQTrend : "N/A"));
-                System.println("Cadence samples collected: " + _validCadenceSampleCount.toString());
-        System.println("Missing cadence samples: " + _missingCadenceCount.toString());
+        ReleaseLogger.debug("Cadence samples collected: " + _validCadenceSampleCount.toString());
+        ReleaseLogger.debug("Missing cadence samples: " + _missingCadenceCount.toString());
 
         var totalSamples = _validCadenceSampleCount + _missingCadenceCount;
         if (totalSamples > 0) {
             var validRatio =
                 (_validCadenceSampleCount.toFloat() / totalSamples.toFloat()) * 100;
-            System.println("Valid data ratio: " + validRatio.format("%d") + "%");
-        }
+            ReleaseLogger.debug("Valid data ratio: " + validRatio.format("%d") + "%");        
+            }
 
-        System.println( "Cadence range: " +
+        ReleaseLogger.debug( "Cadence range: " +
         getCalculatedMinCadence().toString() + "-" +
         getCalculatedMaxCadence().toString()
         );
-        System.println("===== END DIAGNOSTIC SUMMARY =====");
+        ReleaseLogger.debug("===== END DIAGNOSTIC SUMMARY =====");
     }
 
     function getSessionState() as SessionState {
@@ -1279,7 +1276,7 @@ class GarminApp extends Application.AppBase {
 
         saveSettings();
 
-        System.println("[SETTINGS] Target cadence updated: " + _targetCadence);
+        ReleaseLogger.debug("[SETTINGS] Target cadence updated: " + _targetCadence);
     }
     function setVibrationEnabled(enabled as Boolean) as Void {
         _vibrationEnabled = enabled;
@@ -1293,7 +1290,7 @@ class GarminApp extends Application.AppBase {
     function setSummaryEnabled(enabled as Boolean) as Void {
         _summaryEnabled = enabled;
         saveSettings();
-        System.println("[SETTINGS] Summary view enabled: " + enabled.toString());
+        ReleaseLogger.debug("[SETTINGS] Summary view enabled: " + enabled.toString());
     }
     
     function getCadenceHistory() as Array<Float?> {
@@ -1323,8 +1320,8 @@ class GarminApp extends Application.AppBase {
 
     saveSettings();
 
-    System.println("Chart changed to: " + getChartDuration());
-    System.println("Bar count set to: " + _chartDuration.toString());
+    ReleaseLogger.debug("Chart changed to: " + getChartDuration());
+    ReleaseLogger.debug("Bar count set to: " + _chartDuration.toString());
 }
     
    function getChartDuration() as String {
@@ -1440,7 +1437,7 @@ class GarminApp extends Application.AppBase {
         Storage.setValue(PROP_LAST_SUMMARY_CALORIES,
             _sessionCalories == null ? -1 : _sessionCalories);
         Storage.setValue(PROP_LAST_SUMMARY_AVAILABLE, true);
-        System.println("[SUMMARY] Saved last-workout snapshot");
+        ReleaseLogger.debug("[SUMMARY] Saved last-workout snapshot");
     }
 
     function hasLastWorkoutSummary() as Boolean {
@@ -1479,7 +1476,7 @@ class GarminApp extends Application.AppBase {
     s.setValue(PROP_SUMMARY_ENABLED, _summaryEnabled);
     s.setValue(PROP_FEEDBACK_MODE_ENABLED, _feedbackModeEnabled);
     
-    System.println("--- DISK SYNC COMPLETE ---");
+    ReleaseLogger.debug("--- DISK SYNC COMPLETE ---");
 }
 
 function loadSettings() {
@@ -1521,7 +1518,7 @@ if (val != null) {
     _cadenceAvgIndex = 0;
     _cadenceAvgCount = 0;
 
-    System.println(
+    ReleaseLogger.debug(
     "[CADENCE] Target: " +
     _targetCadence.toString()
 );
@@ -1550,7 +1547,7 @@ if (val != null) {
 
         setHaptic("low");
         saveSettings();
-        System.println("[SETTINGS] All settings reset to defaults");
+        ReleaseLogger.debug("[SETTINGS] All settings reset to defaults");
     }
 
 

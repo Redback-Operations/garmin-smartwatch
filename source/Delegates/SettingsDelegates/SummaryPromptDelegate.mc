@@ -51,7 +51,7 @@ class SummaryPromptDelegate extends WatchUi.BehaviorDelegate {
         var enabled = _promptView.getSelectedOption() == 0;
 
         app.setSummaryEnabled(enabled);
-        System.println("[SUMMARY SETTINGS] Summary view preference saved: " + enabled.toString());
+        ReleaseLogger.debug("[SUMMARY SETTINGS] Summary view preference saved: " + enabled.toString());
 
         WatchUi.popView(WatchUi.SLIDE_DOWN);
         return true;
