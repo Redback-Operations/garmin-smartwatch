@@ -8,6 +8,7 @@ CREATE TABLE runs (
     runner_id TEXT,
     device_model TEXT,
     start_time TEXT,
+    uploaded_at TEXT,
     duration_s INTEGER,
     distance_m REAL,
     avg_cadence_spm REAL,
