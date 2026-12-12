@@ -1,3 +1,5 @@
 base.sourcePath = source
 base.resourcePath = resources
 project.manifest = manifest.xml
+
+base.excludeAnnotations = releaseOnly

@@ -80,65 +80,29 @@ The goal is to support **cadence awareness and consistency during runs** without
 - Toggle the post-run summary screen on or off
 
 ---
-## 🧠 Experimental Feature: Cadence Quality (CQ)
+## Cadence Quality (CQ)
 
-This project includes an **experimental metric** called **Cadence Quality (CQ)**, designed to provide a **higher-level assessment of cadence consistency** over the course of a run.
+Cadence Quality represents the percentage of valid cadence samples within the configured target range.
 
-Unlike instantaneous cadence alerts, Cadence Quality evaluates cadence **over time**, capturing not just whether the runner hits the target zone, but **how consistently and smoothly** they do so.
+## How Cadence Quality Works
 
-> **Cadence Quality is a pilot research-style metric**, not a clinical or prescriptive measure.
+CQ = (In-range samples / Valid samples) x 100
 
----
+- Uses the existing rolling buffer of up to 280 cadence samples.
 
-## 📐 How Cadence Quality Works
+- Includes both boundaries of the configured range.
 
-Cadence Quality is a **composite score (0–100)** derived from two components:
+- Excludes missing cadence samples.
 
-### 1️⃣ Time-in-Zone
-- The proportion of recent cadence samples that fall within the configured cadence range
-- Rewards sustained adherence to the target cadence
+- Available from the first valid sample.
 
-### 2️⃣ Cadence Smoothness
-- Measures how stable cadence is between consecutive samples
-- Large fluctuations reduce the smoothness score
+- Displays --% when no valid samples are available.
 
-### 🧮 Weighting Formula
+- Does not include a smoothness weighting.
 
-```text
-Cadence Quality = (Time-in-Zone × 70%) + (Cadence Smoothness × 30%)
-`````
-This weighting reflects research priorities where consistency matters more than momentary precision.
+- The final score is frozen when recording stops and retained in the saved workout summary.
 
----
-
-## ⏱️ Warm-Up Window
-To reduce early-run noise:
-
-- CQ is withheld during the initial warm-up period
-- A minimum data window (~30 seconds) must be collected before CQ is computed
-- During this phase, the UI displays:
-
-```text
-CQ: --
-`````
-This prevents misleading early scores caused by sensor stabilization and pacing adjustments.
-
----
-
-## ❄️ Frozen Final Score
-- CQ is computed live during cadence monitoring
-- When monitoring stops, the final CQ score is frozen
-- This produces one evaluative score for the completed session
-
-This mirrors how higher-level performance metrics are treated in research and commercial running analytics.
-
-## 🧩 UI Integration (Easter Egg)
-Cadence Quality is intentionally designed as a secondary, low-salience metric:
-- Visible during cadence monitoring
-- Hidden during warm-up
-- Displays final frozen score after monitoring ends
-
-This positions CQ as an advanced insight for curious or research-oriented users, without distracting from core cadence feedback.
+The score measures target-range adherence, not clinical running efficiency.
 
 ## 🧪 Debugging & Diagnostics (Team Update Integration)
 Significant development time was spent on debugging, validation, and traceability of the CQ metric.
@@ -146,10 +110,10 @@ Significant development time was spent on debugging, validation, and traceabilit
 ### What Was Added / Refined
 - Implemented Cadence Quality (CQ) as a new metric alongside live cadence
 - Built a debug + diagnostic flow so CQ behaviour is visible and traceable in the terminal:
-    - Warm-up phase
+    - Cadence data availability
     - Live CQ values
     - Final frozen summary
-- Added a warm-up phase to prevent early noisy calculations
+- CQ is available from the first valid sample; confidence remains Low during the initial sample window
 - Implemented final CQ freezing when cadence monitoring stops
 - Added CQ confidence levels:
     - High
@@ -214,7 +178,7 @@ Logs showing pause events followed by clean application termination.
 
 ## 🎯 Why Cadence Quality Matters
 
-Cadence Quality measures **how consistently and smoothly** a runner maintains cadence within an ideal range — not just how fast they step.
+Cadence Quality measures the proportion of valid cadence samples within the configured target range.
 
 This is important because:
 

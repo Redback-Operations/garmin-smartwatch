@@ -166,7 +166,7 @@ function drawRow(dc as Dc, width as Number, y as Number, value as String, iconTy
 
         // Cadence Quality Score (Large and prominent)
         var cq = app.getFinalCadenceQuality();
-        if (cq != null) {
+        if (cq != null && cq >= 0) {
             var cqColor = getCQColor(cq);
             dc.setColor(cqColor, Graphics.COLOR_TRANSPARENT);
             
@@ -214,31 +214,48 @@ function drawRow(dc as Dc, width as Number, y as Number, value as String, iconTy
         dc.drawLine(10, yPos, width - 10, yPos);
         yPos += sectionSpacing;
 
-        // Time in Zone
-        var timeInZone = app.getTimeInZonePercentage();
-        if (timeInZone >= 0) {
-            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(
-                15,
-                yPos,
-                Graphics.FONT_SMALL,
-                "Time in Zone:",
-                Graphics.TEXT_JUSTIFY_LEFT
-            );
-            
-            dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(
-                width - 15,
-                yPos,
-                Graphics.FONT_SMALL,
-                timeInZone.format("%d") + "%",
-                Graphics.TEXT_JUSTIFY_RIGHT
-            );
-            yPos += lineHeight + 3;
+        // Time in Range
 
-            // Draw progress bar
+        var timeInZone = cq != null ? cq : -1;
+
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
+
+        dc.drawText(
+
+            15,
+
+            yPos,
+
+            Graphics.FONT_SMALL,
+
+            "Time in Range:",
+
+            Graphics.TEXT_JUSTIFY_LEFT
+
+        );
+
+        dc.drawText(
+
+            width - 15,
+
+            yPos,
+
+            Graphics.FONT_SMALL,
+
+            timeInZone < 0 ? "--%" : timeInZone.format("%d") + "%",
+
+            Graphics.TEXT_JUSTIFY_RIGHT
+
+        );
+
+        yPos += lineHeight + 3;
+
+        if (timeInZone >= 0) {
+
             drawProgressBar(dc, width, yPos, timeInZone, Graphics.COLOR_GREEN);
+
             yPos += 12 + sectionSpacing;
+
         }
 
         // Average Cadence

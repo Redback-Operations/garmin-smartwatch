@@ -21,19 +21,19 @@ class SelectBarChartSettingsDelegate extends WatchUi.Menu2InputDelegate {
 
         //displays the menu for the selected item
         if (id == :minutes_15){
-            System.println("[15 Minutes Selected]");
+            ReleaseLogger.debug("[15 Minutes Selected]");
             updateDuration(15);
         } 
         else if (id == :minutes_30){
-            System.println("[30 Minutes Selected]");
+            ReleaseLogger.debug("[30 Minutes Selected]");
             updateDuration(30);
         } 
         else if (id == :minutes_60){
-            System.println("[1 Hours Selected]");
+            ReleaseLogger.debug("[1 Hours Selected]");
             updateDuration(60);
         } 
         else if (id == :minutes_120){
-            System.println("[2 Hours Selected]");
+            ReleaseLogger.debug("[2 Hours Selected]");
             updateDuration(120);
         }
     }

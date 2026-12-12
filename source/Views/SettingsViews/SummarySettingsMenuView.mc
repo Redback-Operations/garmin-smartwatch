@@ -166,7 +166,7 @@ function drawButtons(dc as Dc, startY) {
 
         if (_selectedButton == 0) {
 
-            System.println("[BUTTON 0]");
+            ReleaseLogger.debug("[BUTTON 0]");
 
             WatchUi.pushView(
                 new WorkOutSummarySettingsView(),
@@ -176,7 +176,7 @@ function drawButtons(dc as Dc, startY) {
 
         } else {
 
-            System.println("[BUTTON 1]");
+            ReleaseLogger.debug("[BUTTON 1]");
 
             WatchUi.popView(WatchUi.SLIDE_RIGHT);
         }

@@ -28,7 +28,7 @@ class FeedbackSummaryDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function showWorkoutSummary() as Void {
-        System.println("[FEEDBACK] Opening workout summary");
+        ReleaseLogger.debug("[FEEDBACK] Opening workout summary");
         WatchUi.switchToView(
             new SummaryView(),
             new SummaryViewDelegate(),

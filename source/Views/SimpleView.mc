@@ -210,7 +210,7 @@ class SimpleView extends WatchUi.View {
 
         if (_cadencePercentDisplay != null) {
             var cadenceQuality = app.computeCadenceQualityScore();
-            _cadencePercentDisplay.setText((cadenceQuality < 0 ? 0 : cadenceQuality).toString() + "%");
+            _cadencePercentDisplay.setText(cadenceQuality < 0 ? "--%" : cadenceQuality.toString() + "%");
         }
 
         if (_cadenceZoneDisplay != null) {

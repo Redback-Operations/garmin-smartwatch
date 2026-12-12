@@ -11,7 +11,7 @@ class BarChartSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
     // Handles the BACK button
     function onBack() as Boolean{
-        System.println("Back pressed: Returning to previous view");
+        ReleaseLogger.debug("Back pressed: Returning to previous view");
 
         WatchUi.popView(WatchUi.SLIDE_DOWN);
         return true;
@@ -19,7 +19,7 @@ class BarChartSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
     // Handles the SELECT/START button (or screen tap)
     function onSelect() as Boolean {
-        System.println("Select button pressed: Opening Bar chart settings");
+        ReleaseLogger.debug("Select button pressed: Opening Bar chart settings");
 
         pushBarChartMenu();
         return true;

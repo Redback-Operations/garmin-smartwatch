@@ -90,7 +90,7 @@ class ResetSettingsView extends WatchUi.View {
             app.resetAllSettings();
         }
 
-        System.println("[RESET] All settings restored to default");
+        ReleaseLogger.debug("[RESET] All settings restored to default");
     }
 
     // ---------------------------------------------------------

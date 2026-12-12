@@ -36,6 +36,7 @@
         -->
         <iq:permissions>
             <iq:uses-permission id="Fit"/>
+            <iq:uses-permission id="FitContributor"/>
             <iq:uses-permission id="Notifications"/>
             <iq:uses-permission id="PersistedLocations"/>
             <iq:uses-permission id="Positioning"/>
