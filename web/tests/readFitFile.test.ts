@@ -11,7 +11,7 @@ const realFile = new Uint8Array(fs.readFileSync("../TestingData/12391773953_ACTI
 
 // Make a small fake run with running dynamics, GPS and a serial number.
 // Our real test files don't have running dynamics, so we build one here.
-function makeFakeRun(): Uint8Array {
+function makeFakeRun(withHeartRate = true): Uint8Array {
   const start = new Date("2026-01-01T08:00:00Z");
   const encoder = new Encoder();
 
@@ -35,7 +35,7 @@ function makeFakeRun(): Uint8Array {
       positionLong: 600000000,
       distance: i * 15,
       enhancedSpeed: 3.0,
-      heartRate: 150,
+      heartRate: withHeartRate ? 150 : undefined,
       cadence: 84,
       fractionalCadence: 0.5,
       stepLength: 1320,
@@ -52,7 +52,7 @@ function makeFakeRun(): Uint8Array {
     totalDistance: 30,
     avgCadence: 84, // read back as avgRunningCadence for runs
     avgFractionalCadence: 0.5,
-    avgHeartRate: 150,
+    avgHeartRate: withHeartRate ? 150 : undefined,
     startPositionLat: 500000000,
     startPositionLong: 600000000,
   });
@@ -150,4 +150,14 @@ test("running dynamics are empty (null) when the watch did not record them", () 
 test("gives a clear error for a file that is not a FIT file", () => {
   const notFit = new TextEncoder().encode("hello, this is not a fit file");
   assert.throws(() => readFitFile(notFit, "R999"), /not a FIT file/);
+});
+
+test("average heart rate is empty (null), not 0, when the file has no heart rate", () => {
+  const run = readFitFile(makeFakeRun(false), "R999");
+  assert.equal(run.avg_heart_rate, null);
+  assert.equal(run.points[0].heart_rate, null);
+
+  // And it is still there when the file does have heart rate
+  const runWithHeartRate = readFitFile(makeFakeRun(true), "R999");
+  assert.equal(runWithHeartRate.avg_heart_rate, 150);
 });

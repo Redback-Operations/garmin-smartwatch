@@ -4,6 +4,7 @@ import Toybox.WatchUi;
 import Toybox.Timer;
 import Toybox.Activity;
 import Toybox.ActivityRecording;
+import Toybox.FitContributor;
 import Toybox.Position;
 import Toybox.System;
 import Toybox.Application.Storage;
@@ -51,6 +52,9 @@ class GarminApp extends Application.AppBase {
 
     var globalTimer;
     var activitySession; // Garmin activity recording session
+
+    private var _fitTargetCadenceField = null;
+    private var _fitFeedbackVisibleField = null;
     
     enum SessionState {
         IDLE,
@@ -195,6 +199,8 @@ class GarminApp extends Application.AppBase {
             }
             activitySession = null;
         }
+        _fitTargetCadenceField = null;
+        _fitFeedbackVisibleField = null;
         
         if(globalTimer != null){
             globalTimer.stop();
@@ -224,6 +230,27 @@ class GarminApp extends Application.AppBase {
                 :sport => ActivityRecording.SPORT_RUNNING,
                 :subSport => ActivityRecording.SUB_SPORT_GENERIC
             });
+
+            if (activitySession != null) {
+                _fitTargetCadenceField = activitySession.createField(
+                    "target_cadence",
+                    0,
+                    FitContributor.DATA_TYPE_UINT16,
+                    {
+                        :mesgType => FitContributor.MESG_TYPE_RECORD,
+                        :units => "spm"
+                    }
+                );
+
+                _fitFeedbackVisibleField = activitySession.createField(
+                    "feedback_visible",
+                    1,
+                    FitContributor.DATA_TYPE_UINT8,
+                    {
+                        :mesgType => FitContributor.MESG_TYPE_RECORD
+                    }
+                );
+            }
 
             if (activitySession == null || !activitySession.start()) {
                 System.println("[ERROR] Garmin rejected the activity start");
@@ -483,6 +510,8 @@ class GarminApp extends Application.AppBase {
             }
 
             activitySession = null;
+            _fitTargetCadenceField = null;
+            _fitFeedbackVisibleField = null;
 
             // The settings summary is opened after resetSession(), when
             // Activity.getActivityInfo() no longer contains the completed run.
@@ -536,6 +565,8 @@ class GarminApp extends Application.AppBase {
 
         ReleaseLogger.debug("[INFO] Garmin activity session discarded");
         activitySession = null;
+        _fitTargetCadenceField = null;
+        _fitFeedbackVisibleField = null;
         resetSession();
         return true;
     }
@@ -543,6 +574,8 @@ class GarminApp extends Application.AppBase {
     // Best-effort cleanup used only after a recording session fails to start.
     // Never let cleanup replace the original failure with another exception.
     function cleanupFailedSession() as Void {
+        _fitTargetCadenceField = null;
+        _fitFeedbackVisibleField = null;
         if (activitySession == null) {
             return;
         }
@@ -687,11 +720,15 @@ class GarminApp extends Application.AppBase {
                 ReleaseLogger.debug("[ACTIVITY] Calories: " + _sessionCalories.toString() + " kcal");
             }
             
-            if (info.currentHeartRate != null) {
-                // For now, use current heart rate as average (could be enhanced with history tracking)
-                _avgHeartRate = info.currentHeartRate;
-                _peakHeartRate = info.currentHeartRate;
-                ReleaseLogger.debug("[ACTIVITY] Heart Rate: " + _avgHeartRate.toString() + " bpm");
+            // WCH-20: use Garmin's session average and maximum heart rate
+            if (info.averageHeartRate != null) {
+                _avgHeartRate = info.averageHeartRate;
+                ReleaseLogger.debug("[ACTIVITY] Average Heart Rate: " + _avgHeartRate.toString() + " bpm");
+            }
+
+                       if (info.maxHeartRate != null) {
+                _peakHeartRate = info.maxHeartRate;
+                ReleaseLogger.debug("[ACTIVITY] Peak Heart Rate: " + _peakHeartRate.toString() + " bpm");
             }
         }
     }
@@ -707,6 +744,16 @@ class GarminApp extends Application.AppBase {
         updatePaceSpeedBuffer(info);
         if (_feedbackModeEnabled) {
             updateFeedbackSession(info);
+        }
+
+        if (_fitTargetCadenceField != null) {
+            _fitTargetCadenceField.setData(getTargetCadence());
+        }
+
+        if (_fitFeedbackVisibleField != null) {
+            _fitFeedbackVisibleField.setData(
+                isFeedbackHidden() ? 0 : 1
+            );
         }
 
         if (info == null || info.currentCadence == null) {
@@ -1725,6 +1772,7 @@ if (val != null) {
 function getApp() as GarminApp {
     return Application.getApp() as GarminApp;
 }
+
 
 
 
