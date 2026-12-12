@@ -89,7 +89,7 @@ AI payload privacy must be verified when the integration is available.
 
 Health metrics and activity timestamps still require appropriate privacy protection.
 
-The historical key finding remains unresolved.
+The affected remote branch was deleted with team approval. Key validity and revocation remain unverified.
 
 A secret scan cannot guarantee the absence of every possible secret.
 
@@ -102,3 +102,34 @@ Repeat secret scanning before releases.
 Review server-side data validation when database saving is implemented.
 
 Complete all outstanding checklist items before closing WEB-27.
+
+
+## Security remediation - 12 December 2026
+
+- Confirmed that the flagged commit was dated 18 April 2026.
+
+- Obtained approval from Nick to remove the affected branch.
+
+- Successfully deleted the affected remote branch.
+
+- Confirmed no remaining remote branches contain the flagged commit.
+
+- Repeated the Gitleaks security scan.
+
+### Post-remediation results
+
+- Commits scanned: 312
+
+- Data scanned: 49.71 MB
+
+- Findings: 0
+
+- Exit code: 0
+
+- Result: PASS within the scanned Git references.
+
+The original finding is no longer detected in the scanned references.
+
+Key revocation and removal from historical copies remain unverified.
+
+No other branches were deleted by this remediation.
