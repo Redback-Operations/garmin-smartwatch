@@ -732,8 +732,8 @@ class GarminApp extends Application.AppBase {
             }
         }
     }
-   function updateCadenceBarAvg() as Void {
-        if (_sessionState != RECORDING) { 
+    function updateCadenceBarAvg() as Void {
+        if (_sessionState != RECORDING) {
             return;
         }
 
@@ -763,19 +763,30 @@ class GarminApp extends Application.AppBase {
             return;
         }
 
-    ReleaseLogger.debug("[DEBUG] currentCadence = " + info.currentCadence.toString());
+        ReleaseLogger.debug("[DEBUG] currentCadence = " + info.currentCadence.toString());
 
-    var current = info.currentCadence.toNumber();
-    updateCadenceHistory(info.currentCadence.toFloat());
+        var current = info.currentCadence.toNumber();
+        updateCadenceHistory(info.currentCadence.toFloat());
 
-    // Cadence is still recorded during hidden windows, but no live cue or
-    // vibration may reveal whether the runner is inside the target range.
-    if (isFeedbackHidden()) {
-        _secondsSinceLastAlert = 0;
-        return;
+        // The alert decision is isolated so its timing and suppression rules
+        // can be tested without starting a real Garmin activity recording.
+        if (shouldTriggerCadenceAlert(current, isFeedbackHidden())) {
+            ReleaseLogger.debug("[ALERT] Cadence out of zone! Current: " + current);
+            triggerHapticFeedback();
+        }
     }
 
-    if (getVibrationEnabled()) {
+    // Returns true only when a cadence alert should be triggered on this tick.
+    // A true result represents one second of the recording timer.
+    function shouldTriggerCadenceAlert(
+        current as Number,
+        feedbackHidden as Boolean
+    ) as Boolean {
+        if (feedbackHidden || !getVibrationEnabled()) {
+            _secondsSinceLastAlert = 0;
+            return false;
+        }
+
         var minZone = getCalculatedMinCadence();
         var maxZone = getCalculatedMaxCadence();
 
@@ -786,16 +797,16 @@ class GarminApp extends Application.AppBase {
         }
 
         if (_secondsSinceLastAlert >= 15) {
-                
-            ReleaseLogger.debug("[ALERT] Cadence out of zone! Current: " + current);
-            
-            triggerHapticFeedback();
-            
             _secondsSinceLastAlert = 0;
+            return true;
         }
-    } else {
-        _secondsSinceLastAlert = 0;
+
+        return false;
     }
+
+    // Read-only access for simulator tests and diagnostics.
+    function getSecondsSinceLastAlert() as Number {
+        return _secondsSinceLastAlert;
     }
 
     function resetFeedbackSession() as Void {
@@ -1761,6 +1772,7 @@ if (val != null) {
 function getApp() as GarminApp {
     return Application.getApp() as GarminApp;
 }
+
 
 
 
