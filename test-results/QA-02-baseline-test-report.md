@@ -23,7 +23,7 @@ TC-04	Resume activity	Activity resumed successfully.	PASS
 TC-05	Stop and save activity	Activity stopped and the workout summary appeared.	PASS
 TC-06	Live activity metrics	Cadence, heart rate, distance and pace were displayed using simulated data.	PASS
 TC-07	Workout summary with simulated data	Recorded metrics and QC score appeared in the workout summary.	PASS
-TC-08	Settings menu access	Pressing and holding the UP button did not open the settings menu.	FAIL
+TC-08	Settings menu access	Settings menu opened successfully using the simulator mouse drag-up method.	PASS
 
 4. Recorded Metrics
 
@@ -66,9 +66,10 @@ These were existing source-regression checks and were not independently rerun as
 7. Overall Results
 
 * Manual test cases: 8
-* Passed: 7
-* Failed: 1
-* Pass rate: 87.5%
+* Passed: 8
+* Failed: 0
+* Pass rate: 100%
+* Updated following the successful TC-08 follow-up test.
 
 8. Limitations
 
@@ -100,10 +101,36 @@ Following feedback from Joshua and Nick, further troubleshooting was performed f
 
 Joshua reported successful testing on a physical watch, while Nick reported successful testing on his simulator.
 
-### Current Status
+### Status as of 6 December 2026
 
 The issue remains reproducible in my local simulator environment. The root cause has not been confirmed.
 
 The original baseline results remain unchanged: 7 passed and 1 failed.
 
 Further investigation is pending team feedback.
+
+## 11. Successful Follow-up - 12 December 2026
+
+TC-08: Settings menu access - PASS
+
+The settings menu was successfully opened by clicking and holding the middle of the simulator screen with the mouse, then dragging upwards.
+
+The successful result was reported to Joshua through Microsoft Teams.
+
+On 13 December 2026, Joshua requested that TC-08 be updated to PASS based on the tested functionality.
+
+Updated overall results:
+
+- Total manual test cases: 8
+
+- Passed: 8
+
+- Failed: 0
+
+- Pass rate: 100%
+
+The original failed attempts are retained for historical reference.
+
+The reason why the normal UP button long press did not work remains unconfirmed. Physical device compatibility and saved workout retrieval were not independently verified during this follow-up.
+
+The other seven test results were retained from the original baseline testing.
