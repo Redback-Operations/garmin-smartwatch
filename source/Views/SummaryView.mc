@@ -80,7 +80,13 @@ function onUpdate(dc as Dc) as Void {
         // units inside that pattern raises "Invalid Value" when this view is
         // first drawn after a save.
         drawRow(dc, width, startY + gap, km.format("%.2f") + " km", :distance, "DISTANCE");
-        drawRow(dc, width, startY + gap * 2, app.getAverageCadence().format("%.0f") + " spm", :cadence, "CADENCE");
+    
+        var averageCadence = app.getFinalAverageCadence();
+        var cadenceText = averageCadence != null
+                ? averageCadence.format("%.0f") + " spm"
+                : "-- spm";
+
+        drawRow(dc, width, startY + gap * 2,cadenceText, :cadence, "CADENCE");
         drawRow(dc, width, startY + gap * 3, hr + " bpm", :quality, "HEART RATE");
         drawRow(dc, width, startY + gap * 4, "--", :distance, "STEPS");
         drawRow(dc, width, startY + gap * 5, pace, :pace, "AVG PACE");
@@ -260,7 +266,7 @@ function drawRow(dc as Dc, width as Number, y as Number, value as String, iconTy
 
         // Average Cadence
         var avgCadence = app.getAverageCadence();
-        if (avgCadence > 0) {
+        if (avgCadence != null && avgCadence > 0) {
             dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
             dc.drawText(
                 15,

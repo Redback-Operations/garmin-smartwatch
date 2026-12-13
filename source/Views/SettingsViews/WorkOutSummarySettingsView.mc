@@ -109,8 +109,10 @@ class WorkOutSummarySettingsView extends WatchUi.View {
 
         var averageCadence = app.getLastSummaryAverageCadence();
         if (averageCadence != null && averageCadence >= 0) {
-            _avgCadence = averageCadence.toNumber().format("%d") + " spm";
-        }
+            _avgCadence = averageCadence.toFloat().format("%.0f") + " spm";
+        }else {
+        _avgCadence = "-- spm";
+}
 
         var cadenceScore = app.getLastSummaryCadenceScore();
         if (cadenceScore != null && cadenceScore >= 0) {

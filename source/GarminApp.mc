@@ -141,7 +141,12 @@ class GarminApp extends Application.AppBase {
     // Activity metrics captured when monitoring stops
     private var _sessionDuration = null; // milliseconds
     private var _sessionDistance = null; // meters
-    private var _sessionAverageCadence = null; // spm
+    private var _sessionAverageCadence = null; // Frozen session average in SPM
+    
+    // Whole-session cadence accumulation
+    private var _sessionCadenceTotal = 0.0;
+    private var _sessionCadenceSampleCount = 0;
+    
     private var _sessionCalories = null; // kcal
     private var _avgHeartRate = null; // bpm
     private var _peakHeartRate = null; // bpm
@@ -290,6 +295,8 @@ class GarminApp extends Application.AppBase {
         _sessionDuration = null;
         _sessionDistance = null;
         _sessionAverageCadence = null;
+        _sessionCadenceTotal = 0.0;
+        _sessionCadenceSampleCount = 0;
         _sessionCalories = null;
         _avgHeartRate = null;
         _peakHeartRate = null;
@@ -615,6 +622,8 @@ class GarminApp extends Application.AppBase {
         _sessionDuration = null;
         _sessionDistance = null;
         _sessionAverageCadence = null;
+        _sessionCadenceTotal = 0.0;
+        _sessionCadenceSampleCount = 0;
         _sessionCalories = null;
         _avgHeartRate = null;
         _peakHeartRate = null;
@@ -697,6 +706,20 @@ class GarminApp extends Application.AppBase {
     }
 
     function captureActivityMetrics() as Void {
+        
+        // Freeze the whole-session average cadence in SPM.
+        if (_sessionCadenceSampleCount > 0) {
+            _sessionAverageCadence =
+                _sessionCadenceTotal / _sessionCadenceSampleCount;
+
+            ReleaseLogger.debug(
+                "[ACTIVITY] Average cadence: " +
+                _sessionAverageCadence.format("%.0f") + " spm"
+            );
+        } else {
+            _sessionAverageCadence = null;
+        }
+        
         var info = Activity.getActivityInfo();
         
         if (info != null) {
@@ -710,11 +733,6 @@ class GarminApp extends Application.AppBase {
                 ReleaseLogger.debug("[ACTIVITY] Distance: " + (_sessionDistance / 1000.0).format("%.2f") + " km");
             }
 
-            if (info.averageCadence != null) {
-                _sessionAverageCadence = info.averageCadence;
-                ReleaseLogger.debug("[ACTIVITY] Average cadence: " + _sessionAverageCadence.toString() + " spm");
-            }
-
             if (info.calories != null) {
                 _sessionCalories = info.calories;
                 ReleaseLogger.debug("[ACTIVITY] Calories: " + _sessionCalories.toString() + " kcal");
@@ -726,7 +744,7 @@ class GarminApp extends Application.AppBase {
                 ReleaseLogger.debug("[ACTIVITY] Average Heart Rate: " + _avgHeartRate.toString() + " bpm");
             }
 
-                       if (info.maxHeartRate != null) {
+             if (info.maxHeartRate != null) {
                 _peakHeartRate = info.maxHeartRate;
                 ReleaseLogger.debug("[ACTIVITY] Peak Heart Rate: " + _peakHeartRate.toString() + " bpm");
             }
@@ -767,6 +785,12 @@ class GarminApp extends Application.AppBase {
 
         var current = info.currentCadence.toNumber();
         updateCadenceHistory(info.currentCadence.toFloat());
+
+        // Accumulate valid cadence samples across the entire workout.
+        if (info.currentCadence > 0) {
+            _sessionCadenceTotal += info.currentCadence.toFloat();
+            _sessionCadenceSampleCount++;
+        }
 
         // The alert decision is isolated so its timing and suppression rules
         // can be tested without starting a real Garmin activity recording.
@@ -1430,9 +1454,6 @@ class GarminApp extends Application.AppBase {
 
     function persistLastWorkoutSummary() as Void {
         var averageCadence = _sessionAverageCadence;
-        if (averageCadence == null && _cadenceCount > 0) {
-            averageCadence = getAverageCadence();
-        }
 
         var cadenceScore = _finalCQ;
         if (cadenceScore == null) {
@@ -1605,6 +1626,10 @@ if (val != null) {
     // -----------------------
     // Summary Statistics Methods
     // -----------------------
+
+    function getFinalAverageCadence() {
+        return _sessionAverageCadence;
+    }
 
     function getAverageCadence() as Float {
         if (_cadenceCount == 0) {
