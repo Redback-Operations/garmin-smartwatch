@@ -25,7 +25,9 @@ Date: 12 December 2026
 
 - [x] Scanned available Git history using Gitleaks.
 
-- [ ] Resolve the historical private key finding with the repository owner.
+- [x] Refer the historical watch developer key finding to Nick and document the completed branch remediation.
+
+- [ ] Confirm key validity and revocation with the Watch Development team.
 
 - [ ] Verify authentication on the deployed website.
 
@@ -59,13 +61,13 @@ Data scanned: approximately 53.26 MB
 
 Findings: 1
 
-A potential historical private key exposure was identified.
+A potential historical private key exposure was identified in developer_key.pem. This finding relates to the watch application development and signing process, rather than the web application.
 
 No key material is included in this report.
 
 The key is not tracked in the current working branch.
 
-The repository owner must confirm its validity and coordinate remediation.
+The finding was referred to Nick for coordination with the Watch Development team. The affected branch was deleted with his approval. Key validity and revocation remain unverified.
 
 ## Improvements implemented
 
@@ -101,7 +103,7 @@ Repeat secret scanning before releases.
 
 Review server-side data validation when database saving is implemented.
 
-Complete all outstanding checklist items before closing WEB-27.
+Track the remaining web security checks as the relevant features become available. The historical watch developer key finding is tracked separately from the web application security review.
 
 
 ## Security remediation - 12 December 2026
