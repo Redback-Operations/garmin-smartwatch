@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import CadenceChart from "../components/CadenceChart";
 import sampleRun1 from "../../sample-data/R001_run1.json";
@@ -107,12 +108,50 @@ function downloadRunCsv(run: RunData) {
 
 export default function RunDetail() {
   const { id = DEFAULT_RUN_ID } = useParams();
-  const run = sampleRuns[id];
-
-  if (!run) {
+  if (Object.hasOwn(sampleRuns, id)) {
+    return <RunReview id={id} run={sampleRuns[id]} sample />;
+  }
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
     return <h1>Run not found</h1>;
   }
+  return <SavedRunReview key={id} id={id} />;
+}
 
+type SavedRunState =
+  | { status: "loading" | "not-found" | "error" }
+  | { status: "loaded"; run: RunData };
+
+function SavedRunReview({ id }: { id: string }) {
+  const [state, setState] = useState<SavedRunState>({ status: "loading" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadRun() {
+      try {
+        const response = await fetch(`/api/sessions/${id}`, { signal: controller.signal });
+        if (response.status === 404) {
+          if (!controller.signal.aborted) setState({ status: "not-found" });
+          return;
+        }
+        if (!response.ok) throw new Error("Could not load run");
+        const run: RunData & { id: string } = await response.json();
+        if (run.id !== id || !Array.isArray(run.points)) throw new Error("Invalid run response");
+        if (!controller.signal.aborted) setState({ status: "loaded", run });
+      } catch {
+        if (!controller.signal.aborted) setState({ status: "error" });
+      }
+    }
+    void loadRun();
+    return () => controller.abort();
+  }, [id]);
+
+  if (state.status === "loaded") return <RunReview id={id} run={state.run} />;
+  if (state.status === "not-found") return <h1>Run not found</h1>;
+  if (state.status === "error") return <p role="alert">Could not load this run. Refresh to try again.</p>;
+  return <p role="status">Loading run…</p>;
+}
+
+function RunReview({ id, run, sample = false }: { id: string; run: RunData; sample?: boolean }) {
   const cadenceData = run.points.map((point) => ({
     time: point.elapsed_s / 60,
     cadence: point.cadence_spm,
@@ -137,7 +176,7 @@ export default function RunDetail() {
         <div className="run-heading">
           <h1>Run on {formatDate(run.start_time)}</h1>
           <p className="run-muted">
-            Runner {run.runner_id}, recorded on {run.device_model}. Sample data ({id}).
+            Runner {run.runner_id}, recorded on {run.device_model}. {sample ? "Sample data" : "Saved run"} ({id}).
           </p>
         </div>
         <button className="run-export" type="button" onClick={() => downloadRunCsv(run)}>

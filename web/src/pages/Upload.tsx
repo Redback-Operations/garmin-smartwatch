@@ -1,4 +1,5 @@
-import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
 import "./Upload.css";
 import { readFitFile } from "../utils/readFitFile";
 
@@ -43,16 +44,19 @@ function formatFileSize(size: number): string {
 }
 
 export default function Upload() {
+  const navigate = useNavigate();
+  const submissionInFlight = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [runnerId, setRunnerId] = useState("");
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [submitPhase, setSubmitPhase] = useState<"reading" | "saving" | null>(null);
   const [isDragging, setIsDragging] = useState(false);
 
+  useEffect(() => () => submissionInFlight.current?.abort(), []);
+
   function selectFile(selectedFile: File | undefined) {
-    setNotice("");
-    if (!selectedFile) return;
+    if (!selectedFile || submissionInFlight.current) return;
 
     if (!selectedFile.name.toLowerCase().endsWith(".fit")) {
       setFile(null);
@@ -77,30 +81,55 @@ export default function Upload() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file) return;
+    const runner = runnerId.trim();
+    if (!file || !runner || submissionInFlight.current) return;
 
-    // WEB-05: read the FIT file here in the browser and remove private data.
-    // Saving the run is WEB-08, so for now we only show what was read.
+    const controller = new AbortController();
+    submissionInFlight.current = controller;
+    setError("");
+    setSubmitPhase("reading");
+
     try {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const run = readFitFile(bytes, runnerId.trim());
-      const kilometres = (run.distance_m / 1000).toFixed(2);
-      let cadenceText = "no cadence data";
-      if (run.avg_cadence_spm !== null) {
-        cadenceText = `avg cadence ${run.avg_cadence_spm} spm`;
+      let run;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        if (controller.signal.aborted) return;
+        run = readFitFile(bytes, runner);
+      } catch (readError) {
+        setError(readError instanceof Error ? readError.message : "Could not read this FIT file. Select it again.");
+        return;
       }
-      setError("");
-      setNotice(
-        `Read ${run.points.length} data points (${kilometres} km, ${cadenceText}). ` +
-          "GPS and the watch serial number were removed. Saving will be available when the upload service is connected.",
-      );
-    } catch (readError) {
-      setNotice("");
-      if (readError instanceof Error) {
-        setError(readError.message);
-      } else {
-        setError("Could not read this FIT file.");
+
+      setSubmitPhase("saving");
+      const response = await fetch("/api/sessions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(run),
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (response.status === 400) {
+        setError("The run could not be saved. Check the Runner ID (for example, R001) or choose another FIT file.");
+        return;
       }
+      if (response.status === 413) {
+        setError("This run is too large to save. Choose a smaller activity file.");
+        return;
+      }
+      if (response.status !== 201) throw new Error("Save failed");
+
+      const saved = await response.json();
+      const id: unknown = saved?.id;
+      if (typeof id !== "string" || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+        throw new Error("Invalid saved run ID");
+      }
+      if (!controller.signal.aborted) navigate(`/runs/${id}`);
+    } catch {
+      if (controller.signal.aborted) return;
+      setError("Could not confirm the save. Check your connection before trying again. A retry could create a duplicate run.");
+    } finally {
+      submissionInFlight.current = null;
+      if (!controller.signal.aborted) setSubmitPhase(null);
     }
   }
 
@@ -134,9 +163,9 @@ export default function Upload() {
               autoComplete="off"
               placeholder="e.g. RUN-2048"
               value={runnerId}
+              disabled={submitPhase !== null}
               onChange={(event) => {
                 setRunnerId(event.target.value);
-                setNotice("");
               }}
               required
             />
@@ -153,6 +182,7 @@ export default function Upload() {
               name="fitFile"
               type="file"
               accept=".fit"
+                disabled={submitPhase !== null}
               aria-labelledby="file-label"
               aria-describedby={error ? "file-error" : file ? undefined : "file-hint"}
               onChange={handleFileChange}
@@ -184,10 +214,10 @@ export default function Upload() {
                   <button
                     type="button"
                     className="upload-remove-file"
+                    disabled={submitPhase !== null}
                     aria-label={`Remove ${file.name}`}
                     onClick={() => {
                       setFile(null);
-                      setNotice("");
                       if (fileInputRef.current) fileInputRef.current.value = "";
                     }}
                   >
@@ -204,6 +234,7 @@ export default function Upload() {
                   <button
                     type="button"
                     className="upload-choose-button"
+                    disabled={submitPhase !== null}
                     onClick={() => fileInputRef.current?.click()}
                   >
                     Choose file
@@ -231,9 +262,9 @@ export default function Upload() {
             <button
               type="submit"
               className="upload-submit-button"
-              disabled={!file || !runnerId.trim()}
+              disabled={!file || !runnerId.trim() || submitPhase !== null}
             >
-              Upload
+              {submitPhase === "saving" ? "Saving…" : submitPhase === "reading" ? "Reading FIT…" : "Upload"}
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
                 <path
                   d="M4 10h12m-5-5 5 5-5 5"
@@ -245,7 +276,11 @@ export default function Upload() {
               </svg>
             </button>
           </div>
-          {notice && <p className="upload-notice-message" role="status">{notice}</p>}
+          {submitPhase && (
+            <p className="upload-notice-message" role="status">
+              {submitPhase === "saving" ? "Saving run…" : "Reading activity file…"}
+            </p>
+          )}
         </form>
       </section>
 
