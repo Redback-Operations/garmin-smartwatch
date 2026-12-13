@@ -65,6 +65,29 @@ class SimpleViewLayoutTests(unittest.TestCase):
         self.assertIn('"-- KM"', self.view_source)
         self.assertIn('"--:-- min/km"', self.view_source)
 
+    def test_missing_cadence_displays_no_data(self):
+        expected = '''
+        if (_cadenceZoneDisplay != null) {
+            var zoneText = "no data";
+
+            if (cadence != null) {
+                if (cadence < minCadence) {
+                    zoneText = "below";
+                } else if (cadence > maxCadence) {
+                    zoneText = "above";
+                } else {
+                    zoneText = "in range";
+                }
+            }
+
+            _cadenceZoneDisplay.setText(zoneText);
+        }
+        '''
+
+        expected_logic = " ".join(expected.split())
+        actual_source = " ".join(self.view_source.split())
+
+        self.assertIn(expected_logic, actual_source)
 
 if __name__ == "__main__":
     unittest.main()

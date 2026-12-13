@@ -33,7 +33,7 @@ class SelectGenderDelegate extends WatchUi.Menu2InputDelegate {
     }
 
     function onSelect(item) {
-        System.println("DEBUG: I clicked on " + item.getId());
+        ReleaseLogger.debug("DEBUG: I clicked on " + item.getId());
         var id = item.getId();
         var app = Application.getApp() as GarminApp;
 
@@ -41,7 +41,7 @@ class SelectGenderDelegate extends WatchUi.Menu2InputDelegate {
         else if (id == :user_female) { app.setUserGender(1); }
         else { app.setUserGender(2); }
 
-        System.println("Gender updated to: " + app._userGender);
+        ReleaseLogger.debug("Gender updated to: " + app._userGender);
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         //return true;
     }

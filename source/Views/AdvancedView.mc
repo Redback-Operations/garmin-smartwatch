@@ -34,7 +34,7 @@ class AdvancedView extends WatchUi.View {
             _simulationTimer = new Timer.Timer();
             _simulationTimer.start(method(:refreshScreen), 1000, true);
         }
-        System.println("[AdvancedView] screen opened");
+        ReleaseLogger.debug("[AdvancedView] screen opened");
     }
 
     function onHide() as Void {
@@ -93,12 +93,12 @@ class AdvancedView extends WatchUi.View {
                 // Just entered "Below" zone
                 _alertStartTime = System.getTimer();
                 _lastAlertTime = System.getTimer();
-                System.println("Cadence Low - Starting Alert Loop");
+                ReleaseLogger.debug("Cadence Low - Starting Alert Loop");
             } else {
                 // Back in zone
                 _alertStartTime = null;
                 _lastAlertTime = 0;
-                System.println("Cadence Recovered - Stopping Alerts");
+                ReleaseLogger.debug("Cadence Recovered - Stopping Alerts");
             }
             _lastZoneState = newZoneState;
         }
@@ -128,7 +128,7 @@ class AdvancedView extends WatchUi.View {
             var app = Application.getApp();
             var isVibrationOn = app.getVibrationEnabled();
 
-            System.println("Triggering 30s Alert in AdvancedView");
+            ReleaseLogger.debug("Triggering 30s Alert in AdvancedView");
 
             WatchUi.pushView(
                 new CadenceAlertView("Increase Cadence", isVibrationOn, "AdvancedView"),

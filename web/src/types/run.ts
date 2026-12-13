@@ -22,7 +22,7 @@ export type RunData = {
   body_mass_kg?: number | null;
   duration_s: number;
   distance_m: number;
-  avg_cadence_spm: number;
-  avg_heart_rate: number;
+  avg_cadence_spm: number | null;
+  avg_heart_rate: number | null;
   points: RunPoint[];
 };

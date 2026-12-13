@@ -17,7 +17,7 @@ class SummaryViewDelegate extends WatchUi.BehaviorDelegate {
     // }
 
     function onSelect() as Boolean {
-    System.println("[SUMMARY] Returning to main view");
+    ReleaseLogger.debug("[SUMMARY] Returning to main view");
     dismissSummary();
     return true;
     }
@@ -38,7 +38,7 @@ class SummaryViewDelegate extends WatchUi.BehaviorDelegate {
         var direction = event.getDirection();
         
         if (direction == WatchUi.SWIPE_LEFT || direction == WatchUi.SWIPE_DOWN) {
-            System.println("[SUMMARY] Swiped to dismiss");
+            ReleaseLogger.debug("[SUMMARY] Swiped to dismiss");
             dismissSummary();
             return true;
         }

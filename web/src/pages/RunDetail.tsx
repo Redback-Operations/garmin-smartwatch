@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import CadenceChart from "../components/CadenceChart";
 import sampleRun1 from "../../sample-data/R001_run1.json";
@@ -107,17 +108,71 @@ function downloadRunCsv(run: RunData) {
 
 export default function RunDetail() {
   const { id = DEFAULT_RUN_ID } = useParams();
-  const run = sampleRuns[id];
-
-  if (!run) {
-    return (
-      <section className="run-empty-state" role="status">
-        <h1>Run not found</h1>
-        <p>We couldn’t find that run. It may have moved or the link may be incomplete.</p>
-      </section>
-    );
+  if (Object.hasOwn(sampleRuns, id)) {
+    return <RunReview id={id} run={sampleRuns[id]} sample />;
   }
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+    return <RunState title="Run not found" message="We couldn’t find that run. It may have moved or the link may be incomplete." />;
+  }
+  return <SavedRunReview key={id} id={id} />;
+}
 
+function RunState({
+  title,
+  message,
+  role = "status",
+}: {
+  title: string;
+  message: string;
+  role?: "status" | "alert";
+}) {
+  return (
+    <section className="run-state" role={role}>
+      <h1>{title}</h1>
+      <p className="run-muted">{message}</p>
+    </section>
+  );
+}
+
+type SavedRunState =
+  | { status: "loading" | "not-found" | "error" }
+  | { status: "loaded"; run: RunData };
+
+function SavedRunReview({ id }: { id: string }) {
+  const [state, setState] = useState<SavedRunState>({ status: "loading" });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadRun() {
+      try {
+        const response = await fetch(`/api/sessions/${id}`, { signal: controller.signal });
+        if (response.status === 404) {
+          if (!controller.signal.aborted) setState({ status: "not-found" });
+          return;
+        }
+        if (!response.ok) throw new Error("Could not load run");
+        const run: RunData & { id: string } = await response.json();
+        if (run.id !== id || !Array.isArray(run.points)) throw new Error("Invalid run response");
+        if (!controller.signal.aborted) setState({ status: "loaded", run });
+      } catch {
+        if (!controller.signal.aborted) setState({ status: "error" });
+      }
+    }
+    void loadRun();
+    return () => controller.abort();
+  }, [id]);
+
+  if (state.status === "loaded") return <RunReview id={id} run={state.run} />;
+  if (state.status === "not-found") {
+    return <RunState title="Run not found" message="We couldn’t find that run. It may have moved or the link may be incomplete." />;
+  }
+  if (state.status === "error") {
+    return <RunState title="Could not load run" message="Refresh to try again." role="alert" />;
+  }
+  return <RunState title="Loading run…" message="Your run details are on their way." />;
+}
+
+function RunReview({ id, run, sample = false }: { id: string; run: RunData; sample?: boolean }) {
   const cadenceData = run.points.map((point) => ({
     time: point.elapsed_s / 60,
     cadence: point.cadence_spm,
@@ -142,7 +197,7 @@ export default function RunDetail() {
         <div className="run-heading">
           <h1>Run on {formatDate(run.start_time)}</h1>
           <p className="run-muted">
-            Runner {run.runner_id}, recorded on {run.device_model}. Sample data ({id}).
+            Runner {run.runner_id}, recorded on {run.device_model}. {sample ? "Sample data" : "Saved run"} ({id}).
           </p>
         </div>
         <button className="run-export" type="button" onClick={() => downloadRunCsv(run)}>

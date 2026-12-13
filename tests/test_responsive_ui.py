@@ -45,23 +45,59 @@ class ResponsiveUiTests(unittest.TestCase):
     def test_settings_list_uses_responsive_layout(self):
         text = source(VIEWS / "SettingsView.mc")
 
-        self.assertIn("var isCompact = dc.getWidth() < 300;", text)
+        # Screen dimensions and compact display detection
         self.assertIn("var screenW = dc.getWidth();", text)
         self.assertIn("var screenH = dc.getHeight();", text)
+        self.assertIn("var centerX = screenW / 2;", text)
+        self.assertIn("var isCompact = screenW < 300;", text)
 
+        # Responsive title font
         self.assertIn("var titleFont = isCompact", text)
-        self.assertIn("var itemFont = isCompact", text)
-        self.assertIn("var rowGap = isCompact", text)
-
-        self.assertIn("Graphics.FONT_XTINY", text)
         self.assertIn("Graphics.FONT_SMALL", text)
         self.assertIn("Graphics.FONT_MEDIUM", text)
 
-        self.assertIn("(screenH * 0.12).toNumber()", text)
-        self.assertIn("(screenH * 0.14).toNumber()", text)
+        # Responsive vertical and horizontal positioning
+        self.assertIn("(screenH * 0.20).toNumber()", text)
+        self.assertIn("var rowYs = [", text)
+        self.assertIn("(screenH * 0.36).toNumber()", text)
+        self.assertIn("(screenH * 0.51).toNumber()", text)
+        self.assertIn("(screenH * 0.66).toNumber()", text)
+        self.assertIn("(screenH * 0.80).toNumber()", text)
+        self.assertIn("(screenW * 0.22).toNumber()", text)
+        self.assertIn("var rowY = rowYs[i];", text)
 
+        # Dynamic font sizing and text width detection
+        self.assertIn(
+            "var fonts = [Graphics.FONT_SMALL, "
+            "Graphics.FONT_TINY, Graphics.FONT_XTINY];",
+            text
+        )
+        self.assertIn(
+            "var maxTextW = (screenW * 0.88).toNumber() - textX;",
+            text
+        )
+        self.assertIn("var itemFont = Graphics.FONT_XTINY;", text)
+        self.assertIn(
+            "dc.getTextWidthInPixels(_options[o], fonts[f]) > maxTextW",
+            text
+        )
+        self.assertIn("if (fits)", text)
+        self.assertIn("itemFont = fonts[f];", text)
+
+        # Responsive menu pagination
+        self.assertIn(
+            "var pageStart = (_selectedIndex / 3) * 3;",
+            text
+        )
+        self.assertIn("var index = pageStart + i;", text)
+        self.assertIn("if (index >= _options.size())", text)
+
+        # Menu rendering
         self.assertIn("dc.drawText(", text)
-        self.assertIn("_options[index]", text)
+        self.assertIn(
+            "textX, rowY, itemFont, _options[index]",
+            text
+        )
 
     def test_activity_and_summary_screens_have_compact_paths(self):
         cases = {

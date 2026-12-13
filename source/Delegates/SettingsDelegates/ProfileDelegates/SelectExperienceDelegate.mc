@@ -44,7 +44,7 @@ class SelectExperienceDelegate extends WatchUi.Menu2InputDelegate {
         else if (id == :exp_intermediate) { app.setExperienceLvl(1.04); }
         else if (id == :exp_advanced) { app.setExperienceLvl(1.02); }
 
-        System.println("Experience updated to: " + app._experienceLvl);
+        ReleaseLogger.debug("Experience updated to: " + app._experienceLvl);
         WatchUi.popView(WatchUi.SLIDE_RIGHT);
         //return true;
     }

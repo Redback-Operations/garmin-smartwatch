@@ -10,7 +10,7 @@ class WorkOutSummarySettingsViewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onBack() {
-        System.println("Back pressed: Returning to main view");
+        ReleaseLogger.debug("Back pressed: Returning to main view");
         
         WatchUi.popView(WatchUi.SLIDE_DOWN);
 
@@ -18,7 +18,7 @@ class WorkOutSummarySettingsViewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onSelect() {
-        System.println("Select/Tap pressed: Vibrations Enabled");
+        ReleaseLogger.debug("Select/Tap pressed: Vibrations Enabled");
 
         var app = Application.getApp() as GarminApp;
 

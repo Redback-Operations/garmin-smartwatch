@@ -815,7 +815,7 @@ graph TB
 MAX_BARS = 280              // Maximum cadence samples to store
 BASELINE_AVG_CADENCE = 160  // Minimum acceptable cadence
 MAX_CADENCE = 190           // Maximum cadence for calculations
-MIN_CQ_SAMPLES = 30         // Minimum samples for CQ calculation
+MIN_CQ_SAMPLES = 30         // Minimum samples for CQ confidence assessment
 DEBUG_MODE = true           // Enable debug logging
 ```
 
@@ -1426,168 +1426,49 @@ Potential improvements to the haptic system:
 
 ### Overview
 
-The Cadence Quality (CQ) score is a composite metric that measures running efficiency based on two factors:
+The WCH-16 implementation defines Cadence Quality (CQ) as the percentage of valid cadence samples within the configured target range.
 
-1. **Time in Zone** (70% weight): Percentage of time spent within ideal cadence range
-2. **Smoothness** (30% weight): Consistency of cadence over time
+### Calculation
 
-### Algorithm Flow
+CQ = (In-range samples / Valid samples) x 100
 
-```mermaid
-graph TD
-    A[Collect Cadence Sample] --> B{Min 30 samples?}
-    B -->|No| C[Display: CQ --]
-    B -->|Yes| D[Calculate Time in Zone]
-    D --> E[Calculate Smoothness]
-    E --> F[Compute Weighted Average]
-    F --> G[CQ Score 0-100%]
-    G --> H[Store in History]
-    H --> I[Update Display]
-```
+- The existing rolling buffer retains up to 280 samples.
 
-### Time in Zone Calculation
+- Missing samples are excluded.
 
-**Purpose**: Measures what percentage of your running time is spent at the optimal cadence
+- Both target range boundaries are inclusive.
 
-**Formula**:
+- The score is available from the first valid sample.
 
-```
-Time in Zone % = (samples in zone / total samples) × 100
-```
+- No smoothness weighting is applied.
 
-**Implementation**:
+- A missing score is represented internally by -1.
+
+### Example
+
+- Valid samples: 280
+
+- In-range samples: 210
+
+- CQ = (210 / 280) x 100 = 75%
+
+### Implementation
 
 ```monkey-c
-function computeTimeInZoneScore() as Number {
-    if (_cadenceCount < MIN_CQ_SAMPLES) {
-        return -1;  // Not enough data yet
-    }
 
-    var minZone = _idealMinCadence;
-    var maxZone = _idealMaxCadence;
-    var inZoneCount = 0;
-    var validSamples = 0;
-
-    for (var i = 0; i < MAX_BARS; i++) {
-        var c = _cadenceHistory[i];
-
-        if (c != null) {
-            validSamples++;
-
-            if (c >= minZone && c <= maxZone) {
-                inZoneCount++;
-            }
-        }
-    }
-
-    if (validSamples == 0) {
-        return -1;
-    }
-
-    var ratio = inZoneCount.toFloat() / validSamples.toFloat();
-    return (ratio * 100).toNumber();
-}
-```
-
-**Example**:
-
-- 280 total samples collected
-- 210 samples within zone [145-155 SPM]
-- Time in Zone = (210/280) × 100 = 75%
-
-### Smoothness Calculation
-
-**Purpose**: Measures cadence consistency (low variance = better form)
-
-**Formula**:
-
-```
-Average Difference = Σ |current - previous| / number of transitions
-Smoothness % = 100 - (average difference × 10)
-```
-
-**Implementation**:
-
-```monkey-c
-function computeSmoothnessScore() as Number {
-    if (_cadenceCount < MIN_CQ_SAMPLES) {
-        return -1;
-    }
-
-    var totalDiff = 0.0;
-    var diffCount = 0;
-
-    for (var i = 1; i < MAX_BARS; i++) {
-        var prev = _cadenceHistory[i - 1];
-        var curr = _cadenceHistory[i];
-
-        if (prev != null && curr != null) {
-            totalDiff += abs(curr - prev);
-            diffCount++;
-        }
-    }
-
-    if (diffCount == 0) {
-        return -1;
-    }
-
-    var avgDiff = totalDiff / diffCount;
-    var rawScore = 100 - (avgDiff * 10);
-
-    // Clamp to 0-100 range
-    if (rawScore < 0) { rawScore = 0; }
-    if (rawScore > 100) { rawScore = 100; }
-
-    return rawScore;
-}
-```
-
-**Example**:
-
-- Sample transitions: 145→148 (3), 148→147 (1), 147→150 (3)
-- Average difference = (3+1+3)/3 = 2.33
-- Smoothness = 100 - (2.33 × 10) = 76.7%
-
-### Final CQ Score
-
-**Weighted Combination**:
-
-```
-CQ = (Time in Zone × 0.7) + (Smoothness × 0.3)
-```
-
-**Implementation**:
-
-```monkey-c
 function computeCadenceQualityScore() as Number {
-    var timeInZone = computeTimeInZoneScore();
-    var smoothness = computeSmoothnessScore();
 
-    if (timeInZone < 0 || smoothness < 0) {
-        return -1;  // Not enough data
-    }
+    return computeLiveTimeInZonePercentage();
 
-    var cq = (timeInZone * 0.7) + (smoothness * 0.3);
-    return cq.toNumber();
 }
+
 ```
 
-**Example**:
+### Display Consistency
 
-- Time in Zone = 75%
-- Smoothness = 76.7%
-- CQ = (75 × 0.7) + (76.7 × 0.3) = 52.5 + 23.01 = **75.5%**
+The main screen and cadence display use the same percentage calculation. The final score is frozen when recording stops and retained in the saved workout summary.
 
-### CQ Score Interpretation
-
-| Score Range | Rating    | Interpretation             |
-| ----------- | --------- | -------------------------- |
-| 90-100%     | Excellent | Elite running form         |
-| 80-89%      | Very Good | Consistent optimal cadence |
-| 70-79%      | Good      | Generally on target        |
-| 60-69%      | Fair      | Room for improvement       |
-| 50-59%      | Poor      | Frequent zone violations   |
-| 0-49%       | Very Poor | Needs significant work     |
+The existing rolling sample window is retained pending confirmation from the project team.
 
 ### Confidence Calculation
 
@@ -1600,7 +1481,7 @@ function computeCQConfidence() as String {
     }
 
     var missingRatio = _missingCadenceCount.toFloat() /
-                    (_cadenceCount + _missingCadenceCount).toFloat();
+                    (_validCadenceSampleCount + _missingCadenceCount).toFloat();
 
     if (missingRatio > 0.2) {
         return "Low";       // >20% missing data

@@ -11,7 +11,7 @@ class ProfileSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
     // Handles the BACK button
     function onBack() as Boolean {
-        System.println("Back pressed: Returning to previous view");
+        ReleaseLogger.debug("Back pressed: Returning to previous view");
 
         WatchUi.popView(WatchUi.SLIDE_DOWN);
         return true;
@@ -19,7 +19,7 @@ class ProfileSettingsMenuDelegate extends WatchUi.BehaviorDelegate {
 
     // Handles the SELECT/START button (or screen tap)
     function onSelect() as Boolean {
-        System.println("Select/Tap pressed: toggle summary on/off   ");
+        ReleaseLogger.debug("Select/Tap pressed: toggle summary on/off   ");
 
         // Goes to profile settings
         pushProfileMenu();
