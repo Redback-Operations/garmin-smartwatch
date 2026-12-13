@@ -1,8 +1,12 @@
+.run,
+.run-state {
+    --run-fg: var(--color-text);
+    --run-muted: var(--color-muted);
+    --run-line: var(--color-line);
+    --run-surface: var(--color-surface);
+}
+
 .run {
-    --run-fg: #17222d;
-    --run-muted: #4d5e6e;
-    --run-line: #d5dde5;
-    --run-surface: #ffffff;
     max-width: 1120px;
     margin: 0 auto;
     display: flex;
@@ -11,15 +15,6 @@
     text-align: left;
     color: var(--run-fg);
     font-variant-numeric: tabular-nums;
-}
-
-@media (prefers-color-scheme: dark) {
-    .run {
-        --run-fg: #e6edf3;
-        --run-muted: #9db0c1;
-        --run-line: #334454;
-        --run-surface: #18222c;
-    }
 }
 
 .run h1 {
@@ -37,6 +32,27 @@
 
 .run p {
     margin: 0;
+}
+
+.run-state {
+        max-width: 640px;
+        margin: 32px auto;
+        padding: 24px;
+        border: 1px solid var(--run-line);
+        border-radius: 8px;
+        background: var(--run-surface);
+        color: var(--run-fg);
+        text-align: center;
+}
+
+.run-state h1 {
+        margin: 0 0 8px;
+        color: var(--run-fg);
+        font-size: 24px;
+}
+
+.run-state p {
+        color: var(--run-muted);
 }
 
 .run-header {
@@ -74,10 +90,6 @@
 
 .run-muted {
     color: var(--run-muted);
-}
-
-.run-status {
-    padding: 24px;
 }
 
 .run-tiles {

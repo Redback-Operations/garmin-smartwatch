@@ -112,9 +112,26 @@ export default function RunDetail() {
     return <RunReview id={id} run={sampleRuns[id]} sample />;
   }
   if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
-    return <h1>Run not found</h1>;
+    return <RunState title="Run not found" message="We couldn’t find that run. It may have moved or the link may be incomplete." />;
   }
   return <SavedRunReview key={id} id={id} />;
+}
+
+function RunState({
+  title,
+  message,
+  role = "status",
+}: {
+  title: string;
+  message: string;
+  role?: "status" | "alert";
+}) {
+  return (
+    <section className="run-state" role={role}>
+      <h1>{title}</h1>
+      <p className="run-muted">{message}</p>
+    </section>
+  );
 }
 
 type SavedRunState =
@@ -146,9 +163,13 @@ function SavedRunReview({ id }: { id: string }) {
   }, [id]);
 
   if (state.status === "loaded") return <RunReview id={id} run={state.run} />;
-  if (state.status === "not-found") return <h1>Run not found</h1>;
-  if (state.status === "error") return <p role="alert">Could not load this run. Refresh to try again.</p>;
-  return <p role="status">Loading run…</p>;
+  if (state.status === "not-found") {
+    return <RunState title="Run not found" message="We couldn’t find that run. It may have moved or the link may be incomplete." />;
+  }
+  if (state.status === "error") {
+    return <RunState title="Could not load run" message="Refresh to try again." role="alert" />;
+  }
+  return <RunState title="Loading run…" message="Your run details are on their way." />;
 }
 
 function RunReview({ id, run, sample = false }: { id: string; run: RunData; sample?: boolean }) {
@@ -187,8 +208,8 @@ function RunReview({ id, run, sample = false }: { id: string; run: RunData; samp
       <section className="run-tiles" aria-label="Summary">
         <Tile label="Distance" value={`${(run.distance_m / 1000).toFixed(2)} km`} />
         <Tile label="Time" value={formatDuration(run.duration_s)} />
-        <Tile label="Avg cadence" value={show(run.avg_cadence_spm, "spm")} />
-        <Tile label="Avg heart rate" value={show(run.avg_heart_rate, "bpm")} />
+        <Tile label="Avg cadence" value={show(run.avg_cadence_spm ?? null, "spm")} />
+        <Tile label="Avg heart rate" value={show(run.avg_heart_rate ?? null, "bpm")} />
       </section>
 
       <CadenceChart data={cadenceData} />
@@ -211,8 +232,8 @@ function RunReview({ id, run, sample = false }: { id: string; run: RunData; samp
                   <tr key={split.km}>
                     <td>{split.km}</td>
                     <td>{formatDuration(split.durationSec)}</td>
-                    <td>{split.cadence ?? "-"}</td>
-                    <td>{split.heartRate ?? "-"}</td>
+                    <td>{split.cadence ?? "No data"}</td>
+                    <td>{split.heartRate ?? "No data"}</td>
                   </tr>
                 ))}
               </tbody>
