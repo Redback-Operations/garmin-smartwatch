@@ -126,6 +126,8 @@ It does not include real names, GPS coordinates, watch serial numbers or user pr
 
 Generated files are intended for testing, not clinical analysis or real athlete performance assessment.
 
+Do not commit generated FIT files to Git. Save generated files outside the repository, for example in /tmp.
+
 The fixed start timestamp supports repeatable testing.
 
 ## Reusing the generator
@@ -170,6 +172,6 @@ Future students can extend the generator to support:
 
 The current generator uses simplified activity data and constant metrics.
 
-It has been validated against the existing FIT reader, but browser upload, database storage and physical Garmin device compatibility have not been verified.
+The generator has been validated against the existing FIT reader. On 13 December 2026, Jensen independently verified browser uploads for normal, missing-heart-rate, corrupted and cycling files. Database storage and physical Garmin device compatibility remain unverified.
 
 The generated files do not replace testing with real Garmin devices and recorded activities.
