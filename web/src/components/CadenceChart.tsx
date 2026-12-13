@@ -1,4 +1,5 @@
 import {
+  Brush,
   LineChart,
   Line,
   XAxis,
@@ -10,6 +11,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import "./CadenceChartZoom.css";
+import { useState } from "react";
 
 const TARGET_CADENCE = 160;
 const LOWER_LIMIT = TARGET_CADENCE * 0.95;
@@ -39,9 +42,30 @@ const dummyData: CadencePoint[] = [
   { time: 15, cadence: 154 },
 ];
 
+export type ChartRange = { startIndex: number; endIndex: number };
+
 type CadenceChartProps = {
   data?: CadencePoint[];
+
+  range?: ChartRange | null;
+
+  onRangeChange?: (range: ChartRange | null) => void;
 };
+
+function clock(minutes: number): string {
+  const total = Math.round(minutes * 60);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function nearestIndex(data: CadencePoint[], time: number): number {
+  let best = 0;
+  for (let i = 1; i < data.length; i++) {
+    if (Math.abs(data[i].time - time) < Math.abs(data[best].time - time)) {
+      best = i;
+    }
+  }
+  return best;
+}
 
 // Calculate the percentage of valid recorded time
 // spent within the target cadence zone.
@@ -70,15 +94,60 @@ function calculateTimeInZone(data: CadencePoint[]) {
     }
   }
 
-  return totalTime > 0
-    ? (timeInZone / totalTime) * 100
-    : null;
+  return totalTime > 0 ? (timeInZone / totalTime) * 100 : null;
 }
 
 export default function CadenceChart({
   data = dummyData,
+  range = null,
+  onRangeChange,
 }: CadenceChartProps) {
-  const percentageInZone = calculateTimeInZone(data);
+  const [drag, setDrag] = useState<{ from: number; to: number } | null>(null);
+  const lastIndex = data.length - 1;
+  const startIndex = range
+    ? Math.max(0, Math.min(range.startIndex, lastIndex))
+    : 0;
+  const endIndex = range
+    ? Math.max(startIndex, Math.min(range.endIndex, lastIndex))
+    : lastIndex;
+
+  const isZoomed = startIndex > 0 || endIndex < lastIndex;
+  const canZoom = Boolean(onRangeChange) && data.length > 2;
+
+  const visible = data.slice(startIndex, endIndex + 1);
+
+  const percentageInZone = calculateTimeInZone(visible);
+  const cadences = visible
+    .map((point) => point.cadence)
+    .filter((value): value is number => typeof value === "number" && value > 0);
+
+  const yDomain: [number, number] | [number, "auto"] =
+    isZoomed && cadences.length > 0
+      ? [
+          Math.floor((Math.min(...cadences, LOWER_LIMIT) - 5) / 5) * 5,
+          Math.ceil((Math.max(...cadences, UPPER_LIMIT) + 5) / 5) * 5,
+        ]
+      : [0, "auto"];
+
+  function setRange(next: ChartRange | null) {
+    if (!onRangeChange) return;
+    if (!next || (next.startIndex <= 0 && next.endIndex >= lastIndex)) {
+      onRangeChange(null);
+    } else {
+      onRangeChange(next);
+    }
+  }
+
+  function finishDrag() {
+    if (!drag) return;
+    setDrag(null);
+    const a = nearestIndex(data, Math.min(drag.from, drag.to));
+    const b = nearestIndex(data, Math.max(drag.from, drag.to));
+
+    if (b - a >= 2) {
+      setRange({ startIndex: a, endIndex: b });
+    }
+  }
 
   return (
     <section
@@ -99,16 +168,15 @@ export default function CadenceChart({
       </h2>
 
       <p style={{ color: "#64748b" }}>
-        Monitor running cadence over time and compare
-        performance against the target zone.
+        Monitor running cadence over time and compare performance against the
+        target zone.
       </p>
 
       {/* Summary statistics */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns:
-            "repeat(auto-fit, minmax(140px, 1fr))",
+          gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
           gap: "16px",
           marginBottom: "24px",
         }}
@@ -167,78 +235,135 @@ export default function CadenceChart({
           </p>
         </div>
       </div>
-
-      {/* Cadence line chart */}
-      <ResponsiveContainer width="100%" height={350}>
-        <LineChart
-          data={data}
-          margin={{
-            top: 20,
-            right: 20,
-            left: 15,
-            bottom: 30,
-          }}
-        >
-          <CartesianGrid
-            strokeDasharray="3 3"
-            stroke="#e5e7eb"
-          />
-
-          <XAxis
-            dataKey="time"
-            type="number"
-            domain={["dataMin", "dataMax"]}
-            tickFormatter={(value) =>
-              Number(value).toFixed(1)
+      {canZoom && (
+        <div className="cadence-zoom-bar">
+          <span
+            className={
+              isZoomed ? "cadence-zoom-label is-zoomed" : "cadence-zoom-label"
             }
-            label={{
-              value: "Elapsed Time (minutes)",
-              position: "insideBottom",
-              offset: -15,
+          >
+            {isZoomed
+              ? `Showing ${clock(data[startIndex].time)} – ${clock(data[endIndex].time)} of ${clock(data[lastIndex].time)}`
+              : "Drag across the chart, or use the bar under it, to zoom in"}
+          </span>
+          <button
+            type="button"
+            className="cadence-zoom-reset"
+            onClick={() => setRange(null)}
+            disabled={!isZoomed}
+          >
+            Reset Zoom
+          </button>
+        </div>
+      )}
+
+      <div
+        className={canZoom ? "cadence-zoom-plot can-zoom" : "cadence-zoom-plot"}
+        onDoubleClick={() => setRange(null)}
+        onMouseLeave={() => setDrag(null)}
+      >
+        <ResponsiveContainer width="100%" height={canZoom ? 400 : 350}>
+          <LineChart
+            data={data}
+            margin={{ top: 20, right: 20, left: 15, bottom: canZoom ? 8 : 30 }}
+            onMouseDown={(state) => {
+              if (!canZoom) return;
+              const time = Number(state?.activeLabel);
+              if (Number.isFinite(time)) setDrag({ from: time, to: time });
             }}
-          />
-
-          <YAxis
-            domain={[0, "auto"]}
-            label={{
-              value: "Cadence (SPM)",
-              angle: -90,
-              position: "insideLeft",
+            onMouseMove={(state) => {
+              if (!drag) return;
+              const time = Number(state?.activeLabel);
+              if (Number.isFinite(time)) setDrag({ from: drag.from, to: time });
             }}
-          />
+            onMouseUp={finishDrag}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+            <XAxis
+              dataKey="time"
+              type="number"
+              domain={["dataMin", "dataMax"]}
+              height={canZoom ? 52 : 30}
+              tickFormatter={(value) => clock(Number(value))}
+              label={{
+                value: "Elapsed time (min:sec)",
+                position: "insideBottom",
+                offset: canZoom ? 2 : -15,
+              }}
+            />
+            <YAxis
+              domain={yDomain}
+              allowDataOverflow
+              label={{
+                value: "Cadence (SPM)",
+                angle: -90,
+                position: "insideLeft",
+              }}
+            />
 
-          <Tooltip />
+            <Tooltip labelFormatter={(label) => clock(Number(label))} />
 
-          <Legend verticalAlign="top" />
+            <Legend verticalAlign="top" />
+            <ReferenceArea
+              y1={LOWER_LIMIT}
+              y2={UPPER_LIMIT}
+              fill="#22c55e"
+              fillOpacity={0.18}
+              strokeOpacity={0}
+              ifOverflow="extendDomain"
+            />
+            <ReferenceLine
+              y={TARGET_CADENCE}
+              stroke="#16a34a"
+              strokeDasharray="5 5"
+              label="Target: 160"
+            />
+            {drag && drag.from !== drag.to && (
+              <ReferenceArea
+                x1={Math.min(drag.from, drag.to)}
+                x2={Math.max(drag.from, drag.to)}
+                fill="#1f2937"
+                fillOpacity={0.14}
+                strokeOpacity={0}
+              />
+            )}
 
-          <ReferenceArea
-            y1={LOWER_LIMIT}
-            y2={UPPER_LIMIT}
-            fill="#22c55e"
-            fillOpacity={0.18}
-            strokeOpacity={0}
-            ifOverflow="extendDomain"
-          />
-
-          <ReferenceLine
-            y={TARGET_CADENCE}
-            stroke="#16a34a"
-            strokeDasharray="5 5"
-            label="Target: 160"
-          />
-
-          <Line
-            type="linear"
-            dataKey="cadence"
-            name="Running Cadence"
-            stroke="#2563eb"
-            strokeWidth={2.5}
-            dot={false}
-            activeDot={{ r: 5 }}
-            connectNulls={false}
-          />
-        </LineChart>
-      </ResponsiveContainer>
+            <Line
+              type="linear"
+              dataKey="cadence"
+              name="Running Cadence"
+              stroke="#2563eb"
+              strokeWidth={2.5}
+              dot={false}
+              activeDot={{ r: 5 }}
+              connectNulls={false}
+              isAnimationActive={false}
+            />
+            {canZoom && (
+              <Brush
+                className="cadence-zoom-brush"
+                dataKey="time"
+                height={44}
+                travellerWidth={12}
+                startIndex={startIndex}
+                endIndex={endIndex}
+                tickFormatter={(value) => clock(Number(value))}
+                onDragEnd={(next) => {
+                  if (
+                    typeof next.startIndex === "number" &&
+                    typeof next.endIndex === "number"
+                  ) {
+                    setRange({
+                      startIndex: next.startIndex,
+                      endIndex: next.endIndex,
+                    });
+                  }
+                }}
+              />
+            )}
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
 
       {/* Target zone legend */}
       <div

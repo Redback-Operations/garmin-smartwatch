@@ -1,13 +1,31 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import CadenceChart from "../components/CadenceChart";
+import CadenceChart, { type ChartRange } from "../components/CadenceChart";
 import sampleRun1 from "../../sample-data/R001_run1.json";
 import sampleRun2 from "../../sample-data/R001_run2.json";
 import type { RunData, RunPoint } from "../types/run";
 import { buildRunCsv } from "../utils/runCsv";
 import "./RunDetail.css";
 
-type Split = { km: number; durationSec: number; cadence: number | null; heartRate: number | null };
+type Split = {
+  km: number;
+  durationSec: number;
+  cadence: number | null;
+  heartRate: number | null;
+  // Elapsed seconds where this kilometre starts and ends, used to zoom the chart to it.
+  fromSec: number;
+  toSec: number;
+};
+
+type DetailRow = {
+  label: string;
+  durationSec: number;
+  distanceM: number | null;
+  cadence: number | null;
+  heartRate: number | null;
+};
+
+type DetailMode = "distance" | "time";
 
 const sampleRuns: Record<string, RunData> = {
   R001: sampleRun1,
@@ -17,6 +35,14 @@ const sampleRuns: Record<string, RunData> = {
 
 // Shown when the page is opened without a run id.
 const DEFAULT_RUN_ID = "R001_run1";
+
+const TARGET_CADENCE = 160;
+const ZONE_LOW = TARGET_CADENCE * 0.95;
+const ZONE_HIGH = TARGET_CADENCE * 1.05;
+
+const DISTANCE_STEPS = [50, 100, 200, 500, 1000];
+const TIME_STEPS = [10, 15, 30, 60, 120, 300];
+const MAX_DETAIL_ROWS = 12;
 
 function formatDuration(totalSeconds: number): string {
   const whole = Math.round(totalSeconds);
@@ -30,12 +56,21 @@ function formatDuration(totalSeconds: number): string {
 function formatDate(startTime: string): string {
   // Sample files store "YYYY-MM-DD HH:MM:SS" in UTC.
   const date = new Date(`${startTime.replace(" ", "T")}Z`);
-  return date.toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return date.toLocaleDateString("en-AU", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 
 function average(values: (number | null | undefined)[]): number | null {
-  const valid = values.filter((v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0);
-  return valid.length === 0 ? null : valid.reduce((sum, v) => sum + v, 0) / valid.length;
+  const valid = values.filter(
+    (v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0,
+  );
+  return valid.length === 0
+    ? null
+    : valid.reduce((sum, v) => sum + v, 0) / valid.length;
 }
 
 function show(value: number | null, unit: string, digits = 0): string {
@@ -48,7 +83,9 @@ function show(value: number | null, unit: string, digits = 0): string {
 const MOVING_SPEED_MPS = 0.5;
 
 function buildSplits(points: RunPoint[]): Split[] {
-  const withDistance = points.filter((p) => typeof p.distance_m === "number") as (RunPoint & { distance_m: number })[];
+  const withDistance = points.filter(
+    (p) => typeof p.distance_m === "number",
+  ) as (RunPoint & { distance_m: number })[];
   const splits: Split[] = [];
   let movingTime = 0;
   let startIndex = 0;
@@ -74,6 +111,8 @@ function buildSplits(points: RunPoint[]): Split[] {
     const heartRate = average(inSplit.map((p) => p.heart_rate));
 
     splits.push({
+      fromSec: withDistance[startIndex].elapsed_s,
+      toSec: cur.elapsed_s,
       km: splits.length + 1,
       durationSec: movingTime + fraction * step,
       cadence: cadence === null ? null : Math.round(cadence),
@@ -83,6 +122,73 @@ function buildSplits(points: RunPoint[]): Split[] {
     startIndex = i;
   }
   return splits;
+}
+
+function CadenceCell({ cadence }: { cadence: number | null }) {
+  if (cadence === null) {
+    return <>-</>;
+  }
+  const zone =
+    cadence < ZONE_LOW ? "below" : cadence > ZONE_HIGH ? "above" : "in";
+  const text = zone === "in" ? "In zone" : zone === "below" ? "Below" : "Above";
+  return (
+    <>
+      {cadence} <span className={`run-zone is-${zone}`}>{text}</span>
+    </>
+  );
+}
+
+function pickStep(total: number, steps: number[]): number {
+  return (
+    steps.find((step) => total / step <= MAX_DETAIL_ROWS) ??
+    steps[steps.length - 1]
+  );
+}
+
+function buildDetail(
+  points: RunPoint[],
+  mode: DetailMode,
+): { rows: DetailRow[]; step: number } {
+  const position = (p: RunPoint) =>
+    mode === "distance" ? p.distance_m : p.elapsed_s;
+  const usable = points.filter((p) => typeof position(p) === "number");
+  if (usable.length < 2) return { rows: [], step: 0 };
+
+  const start = position(usable[0]) as number;
+  const end = position(usable[usable.length - 1]) as number;
+  const step = pickStep(
+    end - start,
+    mode === "distance" ? DISTANCE_STEPS : TIME_STEPS,
+  );
+
+  const groups: RunPoint[][] = [];
+  for (const point of usable) {
+    const index = Math.floor(((position(point) as number) - start) / step);
+    (groups[index] ??= []).push(point);
+  }
+
+  const filled = groups.filter((group) => group && group.length > 0);
+  const rows = filled.map((group, i) => {
+    const from = group[0];
+    const to = filled[i + 1]?.[0] ?? group[group.length - 1];
+    const cadence = average(group.map((p) => p.cadence_spm));
+    const heartRate = average(group.map((p) => p.heart_rate));
+
+    return {
+      label:
+        mode === "distance"
+          ? `${((from.distance_m ?? 0) / 1000).toFixed(2)} km`
+          : formatDuration(from.elapsed_s),
+      durationSec: to.elapsed_s - from.elapsed_s,
+      distanceM:
+        typeof from.distance_m === "number" && typeof to.distance_m === "number"
+          ? to.distance_m - from.distance_m
+          : null,
+      cadence: cadence === null ? null : Math.round(cadence),
+      heartRate: heartRate === null ? null : Math.round(heartRate),
+    };
+  });
+  return { rows, step };
 }
 
 function Tile({ label, value }: { label: string; value: string }) {
@@ -156,19 +262,66 @@ function RunReview({ id, run, sample = false }: { id: string; run: RunData; samp
     time: point.elapsed_s / 60,
     cadence: point.cadence_spm,
   }));
+  const [zoom, setZoom] = useState<{ id: string; range: ChartRange } | null>(
+    null,
+  );
+  const [detailMode, setDetailMode] = useState<DetailMode>("distance");
+  
+  const range = zoom && zoom.id === id ? zoom.range : null;
+  const setRange = (next: ChartRange | null) =>
+    setZoom(next ? { id, range: next } : null);
+
+  // Everything below is worked out from the points that are shown on the chart.
+  const shown = range
+    ? run.points.slice(range.startIndex, range.endIndex + 1)
+    : run.points;
+  const first = shown[0];
+  const last = shown[shown.length - 1];
+  const shownFromSec = first?.elapsed_s ?? 0;
+  const shownToSec = last?.elapsed_s ?? 0;
+  const shownDistanceM =
+    range &&
+    typeof first?.distance_m === "number" &&
+    typeof last?.distance_m === "number"
+      ? last.distance_m - first.distance_m
+      : run.distance_m;
+  const shownDurationS = range ? shownToSec - shownFromSec : run.duration_s;
+  const shownCadence = range
+    ? average(shown.map((p) => p.cadence_spm))
+    : (run.avg_cadence_spm ?? null);
+  const shownHeartRate = range
+    ? average(shown.map((p) => p.heart_rate))
+    : (run.avg_heart_rate ?? null);
 
   const splits = buildSplits(run.points);
-  const strideLength = average(run.points.map((p) => p.stride_length_m));
-  const verticalOscillation = average(run.points.map((p) => p.vertical_oscillation_cm));
-  const groundContact = average(run.points.map((p) => p.ground_contact_ms));
+  const detail = range ? buildDetail(shown, detailMode) : null;
+  const strideLength = average(shown.map((p) => p.stride_length_m));
+  const verticalOscillation = average(
+    shown.map((p) => p.vertical_oscillation_cm),
+  );
+  const groundContact = average(shown.map((p) => p.ground_contact_ms));
   // Vertical ratio is vertical oscillation as a percentage of stride length.
   const verticalRatio = average(
-    run.points.map((p) =>
-      p.vertical_oscillation_cm && p.stride_length_m ? p.vertical_oscillation_cm / p.stride_length_m : null,
+    shown.map((p) =>
+      p.vertical_oscillation_cm && p.stride_length_m
+        ? p.vertical_oscillation_cm / p.stride_length_m
+        : null,
     ),
   );
   // Share of ground contact time on the left foot. The right foot is the remainder.
-  const balanceLeft = average(run.points.map((p) => p.ground_contact_balance_pct));
+  const balanceLeft = average(shown.map((p) => p.ground_contact_balance_pct));
+
+  // Zoom the chart to one kilometre when its number in the splits table is chosen.
+  function zoomToSplit(split: Split) {
+    const startIndex = run.points.findIndex(
+      (p) => p.elapsed_s >= split.fromSec,
+    );
+    let endIndex = run.points.length - 1;
+    while (endIndex > 0 && run.points[endIndex].elapsed_s > split.toSec)
+      endIndex--;
+    if (startIndex >= 0 && endIndex > startIndex)
+      setRange({ startIndex, endIndex });
+  }
 
   return (
     <div className="run">
@@ -179,58 +332,175 @@ function RunReview({ id, run, sample = false }: { id: string; run: RunData; samp
             Runner {run.runner_id}, recorded on {run.device_model}. {sample ? "Sample data" : "Saved run"} ({id}).
           </p>
         </div>
-        <button className="run-export" type="button" onClick={() => downloadRunCsv(run)}>
+        <button
+          className="run-export"
+          type="button"
+          onClick={() => downloadRunCsv(run)}
+        >
           Export CSV
         </button>
       </header>
 
-      <section className="run-tiles" aria-label="Summary">
-        <Tile label="Distance" value={`${(run.distance_m / 1000).toFixed(2)} km`} />
-        <Tile label="Time" value={formatDuration(run.duration_s)} />
-        <Tile label="Avg cadence" value={show(run.avg_cadence_spm, "spm")} />
-        <Tile label="Avg heart rate" value={show(run.avg_heart_rate, "bpm")} />
+      <section
+        className="run-tiles"
+        aria-label={range ? "Summary of the selected part" : "Summary"}
+      >
+        <Tile
+          label="Distance"
+          value={`${(shownDistanceM / 1000).toFixed(2)} km`}
+        />
+        <Tile label="Time" value={formatDuration(shownDurationS)} />
+        <Tile label="Avg cadence" value={show(shownCadence, "spm")} />
+        <Tile label="Avg heart rate" value={show(shownHeartRate, "bpm")} />
       </section>
+      {range && (
+        <p className="run-range-note" role="status">
+          These numbers are for the selected part of the run,{" "}
+          {formatDuration(shownFromSec)} to {formatDuration(shownToSec)}.{" "}
+          <button
+            type="button"
+            className="run-range-reset"
+            onClick={() => setRange(null)}
+          >
+            Show the whole run
+          </button>
+        </p>
+      )}
 
-      <CadenceChart data={cadenceData} />
+      <CadenceChart data={cadenceData} range={range} onRangeChange={setRange} />
 
       <div className="run-columns">
         <section className="run-card">
-          <h2>Splits</h2>
-          <div className="run-scroll">
-            <table className="run-table">
-              <thead>
-                <tr>
-                  <th>Km</th>
-                  <th>Time</th>
-                  <th>Cadence</th>
-                  <th>Heart rate</th>
-                </tr>
-              </thead>
-              <tbody>
-                {splits.map((split) => (
-                  <tr key={split.km}>
-                    <td>{split.km}</td>
-                    <td>{formatDuration(split.durationSec)}</td>
-                    <td>{split.cadence ?? "-"}</td>
-                    <td>{split.heartRate ?? "-"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {detail ? (
+            <>
+              <h2>
+                Detail for {formatDuration(shownFromSec)} to{" "}
+                {formatDuration(shownToSec)}
+              </h2>
+              <div className="run-detail-bar">
+                <div
+                  className="run-switch"
+                  role="group"
+                  aria-label="Split the selected part by"
+                >
+                  <button
+                    type="button"
+                    aria-pressed={detailMode === "distance"}
+                    onClick={() => setDetailMode("distance")}
+                  >
+                    By distance
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={detailMode === "time"}
+                    onClick={() => setDetailMode("time")}
+                  >
+                    By time
+                  </button>
+                </div>
+                <span className="run-muted">
+                  One row every{" "}
+                  {detailMode === "distance"
+                    ? `${detail.step} m`
+                    : `${detail.step} s`}
+                </span>
+              </div>
+              <div className="run-scroll">
+                <table className="run-table">
+                  <thead>
+                    <tr>
+                      <th>From</th>
+                      <th>Time</th>
+                      <th>Distance</th>
+                      <th>Cadence</th>
+                      <th>Heart rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {detail.rows.map((row) => (
+                      <tr key={row.label}>
+                        <td>{row.label}</td>
+                        <td>{formatDuration(row.durationSec)}</td>
+                        <td>
+                          {row.distanceM === null
+                            ? "-"
+                            : `${Math.round(row.distanceM)} m`}
+                        </td>
+                        <td>
+                          <CadenceCell cadence={row.cadence} />
+                        </td>
+                        <td>{row.heartRate ?? "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <button
+                type="button"
+                className="run-range-reset"
+                onClick={() => setRange(null)}
+              >
+                Show the whole run
+              </button>
+            </>
+          ) : (
+            <>
+              <h2>Splits</h2>
+              <p className="run-muted run-hint">
+                Choose a kilometre to zoom the chart to it.
+              </p>
+              <div className="run-scroll">
+                <table className="run-table">
+                  <thead>
+                    <tr>
+                      <th>Km</th>
+                      <th>Time</th>
+                      <th>Cadence</th>
+                      <th>Heart rate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {splits.map((split) => (
+                      <tr key={split.km}>
+                        <td>
+                          <button
+                            type="button"
+                            className="run-split-zoom"
+                            onClick={() => zoomToSplit(split)}
+                            aria-label={`Zoom the chart to kilometre ${split.km}`}
+                          >
+                            {split.km}
+                          </button>
+                        </td>
+                        <td>{formatDuration(split.durationSec)}</td>
+                        <td>
+                          <CadenceCell cadence={split.cadence} />
+                        </td>
+                        <td>{split.heartRate ?? "-"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </section>
 
         <section className="run-card">
-          <h2>Running dynamics</h2>
+          <h2>Running dynamics{range ? " (selected part)" : ""}</h2>
           <dl className="run-list">
             <dt>Cadence</dt>
-            <dd>{show(run.avg_cadence_spm ?? null, "spm")}</dd>
+            <dd>{show(shownCadence, "spm")}</dd>
             <dt>Stride length</dt>
             <dd>{show(strideLength, "m", 2)}</dd>
             <dt>Vertical oscillation</dt>
             <dd>{show(verticalOscillation, "cm", 1)}</dd>
             <dt>Vertical ratio</dt>
-            <dd>{verticalRatio === null ? "No data" : `${verticalRatio.toFixed(1)}%`}</dd>
+            <dd>
+              {verticalRatio === null
+                ? "No data"
+                : `${verticalRatio.toFixed(1)}%`}
+            </dd>
             <dt>Ground contact time</dt>
             <dd>{show(groundContact, "ms")}</dd>
             <dt>Ground contact balance</dt>
