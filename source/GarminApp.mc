@@ -1631,6 +1631,15 @@ if (val != null) {
         return _sessionAverageCadence;
     }
 
+    // Estimate total activity steps from one-second cadence samples.
+    function getEstimatedSessionSteps() {
+        if (_sessionCadenceSampleCount == 0) {
+            return null;
+        }
+
+        return Math.round(_sessionCadenceTotal / 60.0).toNumber();
+    }
+
     function getAverageCadence() as Float {
         if (_cadenceCount == 0) {
             return 0.0;

@@ -88,7 +88,13 @@ function onUpdate(dc as Dc) as Void {
 
         drawRow(dc, width, startY + gap * 2,cadenceText, :cadence, "CADENCE");
         drawRow(dc, width, startY + gap * 3, hr + " bpm", :quality, "HEART RATE");
-        drawRow(dc, width, startY + gap * 4, "--", :distance, "STEPS");
+        
+        var estimatedSteps = app.getEstimatedSessionSteps();
+
+        var stepsText = estimatedSteps != null
+            ? estimatedSteps.format("%d")
+            : "--";
+        drawRow(dc, width, startY + gap * 4, stepsText, :distance, "EST. STEPS");
         drawRow(dc, width, startY + gap * 5, pace, :pace, "AVG PACE");
         drawRow(dc, width, startY + gap * 6, qcScore, :quality, "QC SCORE");
         drawRow(dc, width, startY + gap * 7, temperature, :distance, "TEMP");
