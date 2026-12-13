@@ -1,0 +1,79 @@
+
+.cadence-zoom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 8px;
+  min-height: 40px;
+}
+
+.cadence-zoom-label {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.cadence-zoom-label.is-zoomed {
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.cadence-zoom-reset {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2937;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cadence-zoom-reset:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.cadence-zoom-reset:focus-visible {
+  outline: 2px solid #1f2937;
+  outline-offset: 2px;
+}
+
+.cadence-zoom-reset:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.cadence-zoom-plot.can-zoom .recharts-wrapper {
+  cursor: crosshair;
+  user-select: none;
+}
+
+/* Clicking the chart to drag should not leave a focus box around it.
+   Keyboard focus still shows. */
+.cadence-zoom-plot .recharts-wrapper:focus:not(:focus-visible),
+.cadence-zoom-plot .recharts-surface:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.cadence-zoom-brush > rect:first-child {
+  fill: #f1f5f9;
+  stroke: #e2e8f0;
+}
+
+.cadence-zoom-brush .recharts-brush-slide {
+  fill: #1f2937;
+  fill-opacity: 0.14;
+  cursor: grab;
+}
+
+.cadence-zoom-brush .recharts-brush-traveller rect {
+  fill: #1f2937;
+  rx: 3px;
+}
+
+.cadence-zoom-brush .recharts-brush-texts text {
+  fill: #1f2937;
+  font-size: 12px;
+}

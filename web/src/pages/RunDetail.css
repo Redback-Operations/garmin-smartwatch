@@ -121,6 +121,57 @@
     min-width: 0;
 }
 
+.run-zone {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.run-zone.is-in {
+    background: #dcfce7;
+    color: #14532d;
+}
+
+.run-zone.is-below,
+.run-zone.is-above {
+    background: #ffedd5;
+    color: #7c2d12;
+}
+
+.run-detail-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.run-switch {
+    display: inline-flex;
+    border: 1px solid var(--run-line);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.run-switch button {
+    border: 0;
+    padding: 6px 12px;
+    background: none;
+    color: var(--run-fg);
+    font: inherit;
+    cursor: pointer;
+}
+
+.run-switch button[aria-pressed="true"] {
+    background: var(--run-fg);
+    color: var(--run-surface);
+}
+
 .run-columns {
     display: flex;
     flex-wrap: wrap;
@@ -191,4 +242,39 @@
 .run-list dt:nth-last-of-type(1),
 .run-list dd:nth-last-of-type(1) {
     border-bottom: 0;
+}
+
+
+/* Zoom: note under the tiles, clickable kilometres, rows inside the selected part */
+.run-range-note {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border: 1px solid var(--run-line);
+    border-radius: 8px;
+    background: var(--color-surface-alt);
+    color: var(--run-fg);
+    font-size: 0.95rem;
+}
+
+.run-range-reset,
+.run-split-zoom {
+    border: 0;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.run-split-zoom {
+    min-width: 32px;
+    min-height: 28px;
+    text-align: left;
+}
+
+.run-hint {
+    margin: 0 0 8px;
+    font-size: 0.9rem;
 }
