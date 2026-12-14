@@ -237,3 +237,5 @@ bin/
 .DS_Store
 
 sample.db
+
+web/.wrangler/
