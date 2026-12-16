@@ -9,7 +9,7 @@ class TimeInRangeScoreTests(unittest.TestCase):
 
     def setUp(self):
 
-        self.app = (ROOT / "source/GarminApp.mc").read_text()
+        self.app = (ROOT / "source/GarminApp.mc").read_text(encoding="utf-8")
 
     def test_score_uses_time_in_range_only(self):
 
@@ -31,13 +31,13 @@ class TimeInRangeScoreTests(unittest.TestCase):
 
     def test_main_screen_distinguishes_missing_data(self):
 
-        view = (ROOT / "source/Views/SimpleView.mc").read_text()
+        view = (ROOT / "source/Views/SimpleView.mc").read_text(encoding="utf-8")
 
         self.assertIn('cadenceQuality < 0 ? "--%"', view)
 
     def test_summary_uses_frozen_score(self):
 
-        view = (ROOT / "source/Views/SummaryView.mc").read_text()
+        view = (ROOT / "source/Views/SummaryView.mc").read_text(encoding="utf-8")
 
         self.assertIn("app.getFinalCadenceQuality()", view)
 

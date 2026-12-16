@@ -45,10 +45,16 @@ class FeedbackModeTests(unittest.TestCase):
             r"_feedbackHiddenSampleCount\+\+",
         )
         self.assertIn("_feedbackHiddenInRangeCount++", app)
+        self.assertIn(
+            "if (shouldTriggerCadenceAlert(current, isFeedbackHidden()))",
+            app
+        )
+
         self.assertRegex(
             app,
-            r"if \(isFeedbackHidden\(\)\)[\s\S]*?"
-            r"_secondsSinceLastAlert = 0;[\s\S]*?return;",
+            r"if\s*\(feedbackHidden\s*\|\|\s*!getVibrationEnabled\(\)\)"
+            r"\s*\{\s*_secondsSinceLastAlert\s*=\s*0;"
+            r"\s*return\s+false;\s*\}"
         )
         self.assertIn("drawFeedbackHiddenIndicator", view)
         self.assertIn("FeedbackHiddenRenderer.draw(dc, app)", view)
