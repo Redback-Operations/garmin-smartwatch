@@ -54,7 +54,10 @@ type CadenceChartProps = {
 
 function clock(minutes: number): string {
   const total = Math.round(minutes * 60);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+  const h = Math.floor(total/3600);
+  const mm = String(Math.floor((total%3600)/60)).padStart(2, "0");
+  const ss = String(total % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
 function nearestIndex(data: CadencePoint[], time: number): number {
