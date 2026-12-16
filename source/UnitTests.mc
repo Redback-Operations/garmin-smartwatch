@@ -360,9 +360,49 @@ function testFullHiddenFeedbackPeriod(logger) {
     return true;
 }
 
+(:test)
+function testFeedbackGraphThinningKeepsWholeRun(logger) {
+    var app = Application.getApp() as GarminApp;
+    var minCadence = app.getCalculatedMinCadence();
 
-// Verify that a hidden notice is suppressed when the app
-// is not recording, even if the hidden period has started.
+    app.resetFeedbackSession();
+
+    for (var i = 0; i < 120; i++) {
+        app.updateFeedbackSession(new MockActivityInfo(minCadence));
+    }
+
+    Test.assertEqual(24, app.getFeedbackTimeLog().size());
+
+    app.thinFeedbackGraph();
+
+    var timeLog = app.getFeedbackTimeLog();
+    var hiddenLog = app.getFeedbackHiddenLog();
+
+    Test.assertEqual(13, timeLog.size());
+    Test.assertEqual(13, hiddenLog.size());
+    Test.assertEqual(13, app.getFeedbackCadenceLog().size());
+    Test.assertEqual(5, timeLog[0]);
+    Test.assertEqual(120, timeLog[12]);
+
+    Test.assertEqual(60, timeLog[6]);
+    Test.assertEqual(true, hiddenLog[6]);
+    Test.assertEqual(90, timeLog[9]);
+    Test.assertEqual(false, hiddenLog[9]);
+
+    for (var i = 0; i < 10; i++) {
+        app.updateFeedbackSession(new MockActivityInfo(minCadence));
+    }
+
+    timeLog = app.getFeedbackTimeLog();
+    Test.assertEqual(14, timeLog.size());
+    Test.assertEqual(130, timeLog[13]);
+
+    app.resetFeedbackSession();
+
+    logger.debug("Feedback graph thinning verified.");
+    return true;
+}
+
 (:test)
 function testFeedbackHiddenNoticeRequiresRecording(logger) {
     var app = Application.getApp() as GarminApp;
@@ -382,7 +422,6 @@ function testFeedbackHiddenNoticeRequiresRecording(logger) {
 
     var noticeShown = app.shouldShowFeedbackHiddenNotice();
 
-    // Restore the original feedback mode before asserting.
     if (!previousMode) {
         app.toggleFeedbackMode();
     }
