@@ -150,7 +150,6 @@ class GarminApp extends Application.AppBase {
     private var _sessionCalories = null; // kcal
     private var _avgHeartRate = null; // bpm
     private var _peakHeartRate = null; // bpm
-    private var _linkedTemperature = "--";
 
     // GPS state for the current recording. Location events activate the device
     // positioning system; ActivityRecording then includes the enabled data in FIT.
@@ -300,7 +299,6 @@ class GarminApp extends Application.AppBase {
         _sessionCalories = null;
         _avgHeartRate = null;
         _peakHeartRate = null;
-        _linkedTemperature = "--";
         
         for (var i = 0; i < MAX_BARS; i++) {
             _cadenceHistory[i] = null;
@@ -627,7 +625,6 @@ class GarminApp extends Application.AppBase {
         _sessionCalories = null;
         _avgHeartRate = null;
         _peakHeartRate = null;
-        _linkedTemperature = "--";
         
         for (var i = 0; i < MAX_BARS; i++) {
             _cadenceHistory[i] = null;
@@ -1738,21 +1735,6 @@ if (val != null) {
 
     return minutesPart.format("%02d") + ":" + secondsPart.format("%02d") + "/km";
     }
-
-    function setLinkedTemperature(value as String) as Void {
-    _linkedTemperature = value;
-    }
-    
-    function getLinkedTemperature() as String {
-    return _linkedTemperature;
-    }
-
-
-    // Activity metrics getters
-    /*
-    function getSessionDuration() {
-        return _sessionDuration;
-    }*/
 
     function getSessionDistance() {
         return _sessionDistance;

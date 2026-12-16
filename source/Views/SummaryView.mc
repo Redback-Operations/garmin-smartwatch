@@ -55,8 +55,6 @@ function onUpdate(dc as Dc) as Void {
     var hr = app.getAvgHeartRate();
     var pace = app.getAveragePace();
     var qcScore = app.getfinalQC();
-    var temperature = app.getLinkedTemperature();
-
     if (duration == null) { duration = 0; }
     if (distance == null) { distance = 0; }
     if (hr == null) { hr = 0; }
@@ -97,8 +95,7 @@ function onUpdate(dc as Dc) as Void {
         drawRow(dc, width, startY + gap * 4, stepsText, :distance, "EST. STEPS");
         drawRow(dc, width, startY + gap * 5, pace, :pace, "AVG PACE");
         drawRow(dc, width, startY + gap * 6, qcScore, :quality, "QC SCORE");
-        drawRow(dc, width, startY + gap * 7, temperature, :distance, "TEMP");
-}
+        }
 
 function drawRow(dc as Dc, width as Number, y as Number, value as String, iconType as Symbol, label as String) as Void {
     var leftMargin = (width * 0.12).toNumber();
