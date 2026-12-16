@@ -209,3 +209,48 @@ Known issues, limitations and outstanding integration tests have been identified
 
 This report is ready for team review. Full release readiness cannot yet be confirmed.
 
+
+## 11. Additional Simulator Testing – 17 December 2026
+
+### Build
+
+- Target device: Garmin Forerunner 165 (fr165).
+
+- Connect IQ SDK: 9.3.0.
+
+- Build result: PASS.
+
+- Output: /tmp/garmin-qa-test.prg.
+
+- Four compiler warnings were reported; the build completed successfully.
+
+### Simulator Test Results
+
+The application was launched successfully in the Connect IQ simulator.
+
+| Test | Result |
+
+|---|---|
+
+| Application launches in simulator | PASS |
+
+| Open Settings using the UP button | PASS |
+
+| Navigate through Settings options | PASS |
+
+| Enter Settings options | PASS |
+
+| Change an available setting | PASS |
+
+### Limitations
+
+- Settings access issue #107 was not reproduced during this simulator test.
+
+- This result confirms successful behaviour in the Forerunner 165 simulator only.
+
+- Physical-device testing has not been completed.
+
+- Persistence of changed settings after restarting the application has not been independently verified.
+
+- Full release readiness remains unconfirmed pending physical-device testing and team review.
+
