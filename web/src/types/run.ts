@@ -26,3 +26,21 @@ export type RunData = {
   avg_heart_rate: number | null;
   points: RunPoint[];
 };
+
+// Summary of a saved run returned by GET /api/sessions (WEB-08).
+export type RunSummary = Pick<
+  RunData,
+  | "runner_id"
+  | "start_time"
+  | "distance_m"
+  | "duration_s"
+  | "avg_cadence_spm"
+> & {
+  id: string;
+  uploaded_at: string | null;
+};
+
+// Response returned by the sessions list API.
+export type RunHistoryResponse = {
+  runs: RunSummary[];
+};
