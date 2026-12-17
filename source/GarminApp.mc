@@ -23,6 +23,7 @@ class GarminApp extends Application.AppBase {
     const FEEDBACK_HELD_THRESHOLD_PERCENT = 70;
     const FEEDBACK_GRAPH_MAX_SAMPLES = 240;
     const FEEDBACK_GRAPH_SAMPLE_INTERVAL_SECONDS = 5;
+    const FEEDBACK_GRAPH_MAX_EDGE_INTERVAL_SECONDS = 160;
     const DEBUG_MODE = BuildConfig.DEBUG_ENABLED;
 
     // Property keys for persistent storage
@@ -123,6 +124,7 @@ class GarminApp extends Application.AppBase {
     private var _feedbackCadenceLog as Array<Number?> = [];
     private var _feedbackHiddenLog as Array<Boolean> = [];
     private var _feedbackTimeLog as Array<Number> = [];
+    private var _feedbackGraphInterval as Number = FEEDBACK_GRAPH_SAMPLE_INTERVAL_SECONDS;
      
     private var _cadenceBarAvg as Array<Float?> = new [_chartDuration];
     private var _cadenceAvgIndex = 0;
@@ -838,6 +840,7 @@ class GarminApp extends Application.AppBase {
         _feedbackCadenceLog = [];
         _feedbackHiddenLog = [];
         _feedbackTimeLog = [];
+        _feedbackGraphInterval = FEEDBACK_GRAPH_SAMPLE_INTERVAL_SECONDS;
     }
 
     function updateFeedbackSession(info) as Void {
@@ -867,10 +870,7 @@ class GarminApp extends Application.AppBase {
         }
 
         if (_feedbackHiddenActive && cadence != null) {
-            // Only cadence readings that actually exist belong in the score.
-            // A missing sensor sample must not be counted as an out-of-range
-            // second, otherwise data drop-outs incorrectly drive the result
-            // toward zero.
+
             _feedbackHiddenSampleCount++;
             if (cadence >= getCalculatedMinCadence() &&
                 cadence <= getCalculatedMaxCadence()) {
@@ -878,20 +878,45 @@ class GarminApp extends Application.AppBase {
             }
         }
 
-        // Graph data is sampled less frequently than the score to keep memory
-        // bounded while still preserving hidden-window transitions.
-        if ((_feedbackActiveSeconds % FEEDBACK_GRAPH_SAMPLE_INTERVAL_SECONDS) == 0 ||
+
+        if ((_feedbackActiveSeconds % _feedbackGraphInterval) == 0 ||
             _feedbackHiddenActive != wasHidden) {
             _feedbackCadenceLog.add(cadence);
             _feedbackHiddenLog.add(_feedbackHiddenActive);
             _feedbackTimeLog.add(_feedbackActiveSeconds);
 
             if (_feedbackCadenceLog.size() > FEEDBACK_GRAPH_MAX_SAMPLES) {
-                _feedbackCadenceLog.remove(_feedbackCadenceLog[0]);
-                _feedbackHiddenLog.remove(_feedbackHiddenLog[0]);
-                _feedbackTimeLog.remove(_feedbackTimeLog[0]);
+                thinFeedbackGraph();
             }
         }
+    }
+
+    function thinFeedbackGraph() as Void {
+        _feedbackGraphInterval *= 2;
+
+
+        var keepEdges =
+            _feedbackGraphInterval <= FEEDBACK_GRAPH_MAX_EDGE_INTERVAL_SECONDS;
+
+        var cadenceLog = [] as Array<Number?>;
+        var hiddenLog = [] as Array<Boolean>;
+        var timeLog = [] as Array<Number>;
+
+        for (var i = 0; i < _feedbackTimeLog.size(); i++) {
+            var isEdge = i > 0 && _feedbackHiddenLog[i] != _feedbackHiddenLog[i - 1];
+
+            if (i == 0 ||
+                (_feedbackTimeLog[i] % _feedbackGraphInterval) == 0 ||
+                (keepEdges && isEdge)) {
+                cadenceLog.add(_feedbackCadenceLog[i]);
+                hiddenLog.add(_feedbackHiddenLog[i]);
+                timeLog.add(_feedbackTimeLog[i]);
+            }
+        }
+
+        _feedbackCadenceLog = cadenceLog;
+        _feedbackHiddenLog = hiddenLog;
+        _feedbackTimeLog = timeLog;
     }
 
     function isFeedbackHidden() as Boolean {
