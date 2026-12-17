@@ -162,6 +162,7 @@ export default function Upload() {
               type="text"
               autoComplete="off"
               placeholder="e.g. RUN-2048"
+              aria-describedby="runner-id-privacy"
               value={runnerId}
               disabled={submitPhase !== null}
               onChange={(event) => {
@@ -170,6 +171,12 @@ export default function Upload() {
               required
             />
           </div>
+
+          <p id="runner-id-privacy" className="upload-file-hint">
+
+            Use an anonymous runner ID. Do not enter real names or personal information.
+
+          </p>
 
           <div className="upload-field-group upload-file-field">
             <span className="upload-field-label" id="file-label">
