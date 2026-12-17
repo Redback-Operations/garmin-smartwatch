@@ -12,10 +12,10 @@ test("lists the four main pages in order", () => {
   assert.deepEqual(
     NAV_ITEMS.map((item) => [item.label, item.to]),
     [
+      ["Upload", "/upload"],
       ["Run review", "/"],
       ["Run history", "/runs"],
       ["Trends", "/trends"],
-      ["Upload", "/upload"],
     ],
   );
 });
