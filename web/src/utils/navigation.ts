@@ -10,6 +10,7 @@ export type NavItem = {
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { to: "/", label: "Run review", end: true, alsoActiveUnder: "/runs/" },
+  { to: "/runs", label: "Run history", end: true },
   { to: "/trends", label: "Trends", end: false },
   { to: "/upload", label: "Upload", end: false },
 ];
