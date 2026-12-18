@@ -375,6 +375,11 @@ export default function Upload() {
             record in full. This setting won’t change past runs.
           </p>
 
+          <p>
+            Some other Garmin watches, including the Forerunner 735XT, also offer
+            Every Second recording. Check your model’s manual for the steps.
+          </p>
+
           <h2>Official Garmin help</h2>
           <ul>
             <li><a href="https://support.garmin.com/en-US/?faq=W1TvTPW8JZ6LfJSfK512Q8&amp;identifier=1555457&amp;tab=topics" target="_blank" rel="noopener noreferrer">Download an activity from Garmin Connect</a></li>
