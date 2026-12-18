@@ -349,12 +349,56 @@
   line-height: 1.5;
 }
 
-.upload-help-note {
-  max-width: 470px;
-  margin: 20px auto 0 !important;
-  color: #87918b;
-  font-size: 11px;
-  line-height: 1.7;
+.upload-fit-guide {
+  margin-top: 20px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.upload-fit-guide summary {
+  padding: 14px 20px;
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: inherit;
+}
+
+.upload-fit-guide summary:hover {
+  background: var(--color-surface-alt);
+}
+
+.upload-guide-content {
+  padding: 16px 20px 22px;
+  border-top: 1px solid var(--color-line);
+}
+
+.upload-guide-content h2 {
+  margin: 24px 0 10px;
+  font-size: 17px;
+}
+
+.upload-guide-content ol,
+.upload-guide-content ul {
+  margin: 10px 0 0;
+  padding-left: 1.5em;
+}
+
+.upload-guide-content li + li {
+  margin-top: 6px;
+}
+
+.upload-guide-content p:not(:first-child) {
+  margin-top: 10px;
+}
+
+.upload-guide-content a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 600px) {
