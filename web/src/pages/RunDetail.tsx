@@ -49,7 +49,7 @@ function formatDuration(totalSeconds: number): string {
   const h = Math.floor(whole / 3600);
   const m = Math.floor((whole % 3600) / 60);
   const s = whole % 60;
-  const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
+  const mm = String(m).padStart(2, "0");
   return `${h > 0 ? `${h}:` : ""}${mm}:${String(s).padStart(2, "0")}`;
 }
 

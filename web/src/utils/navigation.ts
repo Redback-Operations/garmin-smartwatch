@@ -9,10 +9,10 @@ export type NavItem = {
 };
 
 export const NAV_ITEMS: readonly NavItem[] = [
+  { to: "/upload", label: "Upload", end: false },
   { to: "/", label: "Run review", end: true, alsoActiveUnder: "/runs/" },
   { to: "/runs", label: "Run history", end: true },
   { to: "/trends", label: "Trends", end: false },
-  { to: "/upload", label: "Upload", end: false },
 ];
 
 // Whether a navigation link should be highlighted for the current path.

@@ -82,3 +82,19 @@
   margin: 0 auto;
   padding: 28px var(--page-gutter) 48px;
 }
+
+/* Phones: keep the navigation links on one line. */
+@media (max-width: 480px) {
+  .app-nav {
+    flex-wrap: nowrap;
+    gap: 2px;
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .app-nav-link {
+    padding: 0 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
