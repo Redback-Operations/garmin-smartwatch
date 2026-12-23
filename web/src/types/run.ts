@@ -35,6 +35,7 @@ export type RunSummary = Pick<
   | "distance_m"
   | "duration_s"
   | "avg_cadence_spm"
+  | "avg_heart_rate"
 > & {
   id: string;
   uploaded_at: string | null;

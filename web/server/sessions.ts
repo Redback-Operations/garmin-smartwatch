@@ -161,7 +161,7 @@ export async function sessions({ request, env }: SessionContext) {
   try {
     if (request.method === "POST") return await save(request, db);
     const { results } = await db.prepare(
-      "SELECT CAST(id AS TEXT) AS id, runner_id, start_time, uploaded_at, distance_m, duration_s, avg_cadence_spm " +
+      "SELECT CAST(id AS TEXT) AS id, runner_id, start_time, uploaded_at, distance_m, duration_s, avg_cadence_spm, avg_heart_rate " +
       "FROM runs ORDER BY start_time DESC, runs.id DESC",
     ).all<Row>();
     return json({ runs: results });
