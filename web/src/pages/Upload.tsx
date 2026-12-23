@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type For
 import { useLocation, useNavigate } from "react-router-dom";
 import "./Upload.css";
 import { readFitFile } from "../utils/readFitFile";
+import { validateRunData, type RunQualityReport } from "../utils/validateRunData";
+import type { RunData } from "../types/run";
 
 function UploadIcon() {
   return (
@@ -54,6 +56,8 @@ export default function Upload() {
   const [error, setError] = useState("");
   const [submitPhase, setSubmitPhase] = useState<"reading" | "saving" | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [pendingRun, setPendingRun] = useState<RunData | null>(null);
+  const [qualityReport, setQualityReport] = useState<RunQualityReport | null>(null);
 
   useEffect(() => () => submissionInFlight.current?.abort(), []);
 
@@ -82,6 +86,8 @@ export default function Upload() {
 
     setFile(selectedFile);
     setError("");
+    setPendingRun(null);
+    setQualityReport(null);
   }
 
   function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -97,53 +103,81 @@ export default function Upload() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const runner = runnerId.trim();
+
     if (!file || !runner || submissionInFlight.current) return;
 
     const controller = new AbortController();
     submissionInFlight.current = controller;
     setError("");
-    setSubmitPhase("reading");
 
     try {
-      let run;
-      try {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        if (controller.signal.aborted) return;
-        run = readFitFile(bytes, runner);
-      } catch (readError) {
-        setError(readError instanceof Error ? readError.message : "Could not read this FIT file. Select it again.");
+      if (!pendingRun) {
+        setSubmitPhase("reading");
+
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          if (controller.signal.aborted) return;
+
+          const run = readFitFile(bytes, runner);
+          if (controller.signal.aborted) return;
+
+          const report = validateRunData(run);
+          setPendingRun(run);
+          setQualityReport(report);
+        } catch (readError) {
+          if (controller.signal.aborted) return;
+          setError(
+            readError instanceof Error
+              ? readError.message
+              : "Could not read this FIT file. Select it again.",
+          );
+        }
+
         return;
       }
 
       setSubmitPhase("saving");
+
       const response = await fetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(run),
+        body: JSON.stringify(pendingRun),
         signal: controller.signal,
       });
+
       if (controller.signal.aborted) return;
+
       if (response.status === 400) {
         setError("The run could not be saved. Check the Runner ID (for example, R001) or choose another FIT file.");
         return;
       }
+
       if (response.status === 413) {
         setError("This run is too large to save. Choose a smaller activity file.");
         return;
       }
+
       if (response.status !== 201) throw new Error("Save failed");
 
       const saved = await response.json();
       const id: unknown = saved?.id;
-      if (typeof id !== "string" || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
+
+      if (
+        typeof id !== "string" ||
+        !/^[1-9]\d*$/.test(id) ||
+        !Number.isSafeInteger(Number(id))
+      ) {
         throw new Error("Invalid saved run ID");
       }
+
       if (!controller.signal.aborted) navigate(`/runs/${id}`);
     } catch {
       if (controller.signal.aborted) return;
       setError("Could not confirm the save. Check your connection before trying again. A retry could create a duplicate run.");
     } finally {
-      submissionInFlight.current = null;
+      if (submissionInFlight.current === controller) {
+        submissionInFlight.current = null;
+      }
       if (!controller.signal.aborted) setSubmitPhase(null);
     }
   }
@@ -182,6 +216,8 @@ export default function Upload() {
               disabled={submitPhase !== null}
               onChange={(event) => {
                 setRunnerId(event.target.value);
+                setPendingRun(null);
+                setQualityReport(null);
               }}
               required
             />
@@ -240,6 +276,8 @@ export default function Upload() {
                     aria-label={`Remove ${file.name}`}
                     onClick={() => {
                       setFile(null);
+                      setPendingRun(null);
+                      setQualityReport(null);
                       if (fileInputRef.current) fileInputRef.current.value = "";
                     }}
                   >
@@ -268,6 +306,50 @@ export default function Upload() {
             {error && <p className="upload-error-message" id="file-error" role="alert">{error}</p>}
           </div>
 
+          {qualityReport && (
+            <section
+              className={`upload-quality-report is-${qualityReport.status}`}
+              aria-labelledby="quality-report-title"
+              aria-live="polite"
+            >
+              <h2 id="quality-report-title">Data quality check</h2>
+              <p className="upload-quality-status">
+                {qualityReport.status === "passed"
+                  ? "Passed — no data quality issues found."
+                  : qualityReport.status === "warnings"
+                    ? "Warnings — some measurements are missing."
+                    : "Issues found — please review the results."}
+              </p>
+
+              {qualityReport.issues.length > 0 && (
+                <div>
+                  <h3>Issues</h3>
+                  <ul>
+                    {qualityReport.issues.map((finding, index) => (
+                      <li key={`${finding.code}-${index}`}>{finding.message}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {qualityReport.warnings.length > 0 && (
+                <div>
+                  <h3>Warnings</h3>
+                  <ul>
+                    {qualityReport.warnings.map((finding, index) => (
+                      <li key={`${finding.code}-${index}`}>{finding.message}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <p className="upload-quality-note">
+                Missing measurements do not necessarily mean the activity is invalid.
+                Review the results before saving.
+              </p>
+            </section>
+          )}
+
           <div className="upload-form-footer">
             <p className="upload-privacy-note">
               <svg aria-hidden="true" viewBox="0 0 16 16" fill="none">
@@ -286,7 +368,7 @@ export default function Upload() {
               className="upload-submit-button"
               disabled={!file || !runnerId.trim() || submitPhase !== null}
             >
-              {submitPhase === "saving" ? "Saving…" : submitPhase === "reading" ? "Reading FIT…" : "Upload"}
+              {submitPhase === "saving" ? "Saving…" : submitPhase === "reading" ? "Checking…" : pendingRun ? "Save Run" : "Check Data Quality"}
               <svg aria-hidden="true" viewBox="0 0 20 20" fill="none">
                 <path
                   d="M4 10h12m-5-5 5 5-5 5"
