@@ -163,7 +163,7 @@ export default function Trends() {
       metric: "Distance",
       older: `${(olderRun.distance_m / 1000).toFixed(2)} km`,
       newer: `${(newerRun.distance_m / 1000).toFixed(2)} km`,
-      change: comparisonValue(olderRun.distance_m / 1000, newerRun.distance_m / 1000, "km", 2),
+      change: comparisonValue(olderRun.distance_m / 1000, newerRun.distance_m / 1000, "km", 3),
     },
     {
       metric: "Duration",
