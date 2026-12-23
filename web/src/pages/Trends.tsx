@@ -9,6 +9,7 @@ import {
   YAxis,
 } from "recharts";
 import type { RunHistoryResponse, RunSummary } from "../types/run";
+import { canCompareSessions, comparisonValue } from "../utils/sessionComparison";
 import "./Trends.css";
 
 type ProgressPoint = RunSummary & {
@@ -140,23 +141,7 @@ export default function Trends() {
   const olderRun = progress.find((run) => run.id === effectiveOlderRunId);
   const newerRun = progress.find((run) => run.id === effectiveNewerRunId);
 
-  function comparisonValue(
-    older: number | null,
-    newer: number | null,
-    unit: string,
-    decimals = 1,
-  ): string {
-    if (
-      older === null || newer === null ||
-      !Number.isFinite(older) || !Number.isFinite(newer) ||
-      older <= 0 || newer <= 0
-    ) return "No data";
 
-    const difference = newer - older;
-    const percentage = (difference / older) * 100;
-    const sign = difference > 0 ? "+" : "";
-    return `${sign}${difference.toFixed(decimals)} ${unit} (${sign}${percentage.toFixed(1)}%)`;
-  }
 
   const comparisonRows = olderRun && newerRun ? [
     {
@@ -357,7 +342,7 @@ export default function Trends() {
                 </select>
               </label>
             </div>
-            {effectiveOlderRunId === effectiveNewerRunId ? (
+            {!canCompareSessions(effectiveOlderRunId, effectiveNewerRunId) ? (
               <p className="progress-no-data">Choose two different sessions to compare.</p>
             ) : (
               <div className="progress-table-wrap">
