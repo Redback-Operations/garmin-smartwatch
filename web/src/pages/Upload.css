@@ -433,3 +433,58 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+.upload-quality-report {
+  margin-top: 22px;
+  padding: 17px;
+  border: 1px solid #dce5de;
+  border-radius: 9px;
+  background: #f8fbf8;
+  color: #35423b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.upload-quality-report h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.upload-quality-report h3 {
+  margin: 13px 0 5px;
+  font-size: 12px;
+}
+
+.upload-quality-report ul {
+  margin: 5px 0 0;
+  padding-left: 20px;
+}
+
+.upload-quality-report li + li {
+  margin-top: 4px;
+}
+
+.upload-quality-status {
+  font-weight: 700;
+}
+
+.upload-quality-report.is-passed {
+  border-color: #c9e3d0;
+  background: #f3faf4;
+}
+
+.upload-quality-report.is-warnings {
+  border-color: #eadbb2;
+  background: #fffaf0;
+}
+
+.upload-quality-report.is-issues {
+  border-color: #e8c9c2;
+  background: #fff8f6;
+}
+
+.upload-quality-note {
+  margin-top: 13px !important;
+  color: #78827d;
+  font-size: 11px;
+}
