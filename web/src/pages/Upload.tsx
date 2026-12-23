@@ -106,36 +106,38 @@ export default function Upload() {
 
     if (!file || !runner || submissionInFlight.current) return;
 
-    if (!pendingRun) {
-      setError("");
-      setSubmitPhase("reading");
-
-      try {
-        const bytes = new Uint8Array(await file.arrayBuffer());
-        const run = readFitFile(bytes, runner);
-        const report = validateRunData(run);
-
-        setPendingRun(run);
-        setQualityReport(report);
-      } catch (readError) {
-        setError(
-          readError instanceof Error
-            ? readError.message
-            : "Could not read this FIT file. Select it again.",
-        );
-      } finally {
-        setSubmitPhase(null);
-      }
-
-      return;
-    }
-
     const controller = new AbortController();
     submissionInFlight.current = controller;
     setError("");
-    setSubmitPhase("saving");
 
     try {
+      if (!pendingRun) {
+        setSubmitPhase("reading");
+
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          if (controller.signal.aborted) return;
+
+          const run = readFitFile(bytes, runner);
+          if (controller.signal.aborted) return;
+
+          const report = validateRunData(run);
+          setPendingRun(run);
+          setQualityReport(report);
+        } catch (readError) {
+          if (controller.signal.aborted) return;
+          setError(
+            readError instanceof Error
+              ? readError.message
+              : "Could not read this FIT file. Select it again.",
+          );
+        }
+
+        return;
+      }
+
+      setSubmitPhase("saving");
+
       const response = await fetch("/api/sessions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -162,7 +164,7 @@ export default function Upload() {
 
       if (
         typeof id !== "string" ||
-        !/^[1-9]\\d*$/.test(id) ||
+        !/^[1-9]\d*$/.test(id) ||
         !Number.isSafeInteger(Number(id))
       ) {
         throw new Error("Invalid saved run ID");
@@ -173,7 +175,9 @@ export default function Upload() {
       if (controller.signal.aborted) return;
       setError("Could not confirm the save. Check your connection before trying again. A retry could create a duplicate run.");
     } finally {
-      submissionInFlight.current = null;
+      if (submissionInFlight.current === controller) {
+        submissionInFlight.current = null;
+      }
       if (!controller.signal.aborted) setSubmitPhase(null);
     }
   }
