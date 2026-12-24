@@ -1,3 +1,4 @@
+
 import Toybox.Lang;
 import Toybox.WatchUi;
 import Toybox.System;
@@ -12,7 +13,7 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
     private var _lastUpReleaseTime = 0;
     private var _doubleClickThreshold = 600;
     private var _longPressThreshold = 800;
-    
+
     // Timer variables
     private var _longPressTimer = null;
     private var _handledLongPress = false;
@@ -35,14 +36,13 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
     }
 
     function onMenu() as Boolean {
-        // Full Reset of button states to prevent bugs if they open the menu
         _lastUpReleaseTime = 0;
         return true;
     }
 
     function onSelect() as Boolean {
         ReleaseLogger.debug("[DEBUG] onSelect called, menuActive=" + _menuActive);
-        
+
         if (_initTime != null && (getTimeMs() - _initTime) < 1000) {
             ReleaseLogger.debug("[DEBUG] Ignoring onSelect during initialization");
             return false;
@@ -52,7 +52,7 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
             ReleaseLogger.debug("[DEBUG] Menu active, letting menu delegate handle it");
             return false;
         }
-        
+
         ReleaseLogger.debug("[DEBUG] Handling START/STOP button press");
         return handleStartStopButton();
     }
@@ -64,11 +64,11 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
             var view = new StartConfirmView();
             WatchUi.pushView(view, new StartConfirmViewDelegate(view), WatchUi.SLIDE_UP);
             WatchUi.requestUpdate();
-        } 
+        }
         else if (app.isRecording()) {
             _menuActive = true;
             showActivityControlMenu();
-        } 
+        }
         else if (app.isPaused()) {
             _menuActive = true;
             showPausedControlMenu();
@@ -77,11 +77,10 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
             _menuActive = true;
             showSaveDiscardMenu();
         }
+
         return true;
     }
 
-    // Consume the physical BACK key here so the long-press timer gets a chance
-    // to fire. Other keys retain the platform's normal behavior mapping.
     function onKey(keyEvent as WatchUi.KeyEvent) as Boolean {
         if (keyEvent.getKey() == WatchUi.KEY_ESC) {
             return true;
@@ -93,15 +92,11 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
         var key = keyEvent.getKey();
 
         if (key == WatchUi.KEY_UP) {
-            // 1. Reset the flag
             _handledLongPress = false;
-
-            // A repeated physical key event must not leak the previous timer.
             stopLongPressTimer();
 
-            // 2. Start the stopwatch timer
             _longPressTimer = new Timer.Timer();
-            _longPressTimer.start(method(:triggerLongPress), _longPressThreshold, false); 
+            _longPressTimer.start(method(:triggerLongPress), _longPressThreshold, false);
             return true;
         }
 
@@ -110,20 +105,22 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
             return true;
         }
 
-        if (key == WatchUi.KEY_ESC){
+        if (key == WatchUi.KEY_ESC) {
             _escPressed = true;
             _handledBackLongPress = false;
 
             stopBackLongPressTimer();
+
             if (_backLongPressTimer == null) {
                 _backLongPressTimer = new Timer.Timer();
             }
-            // Match the existing UP-button long-press duration.
+
             _backLongPressTimer.start(
                 method(:triggerBackLongPress),
                 _longPressThreshold,
                 false
             );
+
             return true;
         }
 
@@ -135,25 +132,27 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
         _escPressed = false;
 
         var app = getApp();
+
         if (!app.isIdle()) {
             ReleaseLogger.debug("[FEEDBACK] Finish the current run before changing mode");
             return;
         }
 
         var enabled = app.toggleFeedbackMode();
+
         ReleaseLogger.debug(
             "[UI] Long BACK press - Feedback Mode " +
             (enabled ? "ON" : "OFF")
         );
+
         openFeedbackMode();
     }
 
-    // This function fires instantly while the button is still held down
     function triggerLongPress() as Void {
         _longPressTimer = null;
         ReleaseLogger.debug("[DEBUG] Long press UP detected (Live) -> Settings");
-        _handledLongPress = true; // Tell onKeyReleased to ignore the upcoming release
-        _lastUpReleaseTime = 0;   // Reset double click math
+        _handledLongPress = true;
+        _lastUpReleaseTime = 0;
         pushSettingsView();
     }
 
@@ -161,44 +160,37 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
         var key = keyEvent.getKey();
         var currentTime = getTimeMs();
 
-        //  HANDLE UP BUTTON
         if (key == WatchUi.KEY_UP) {
-            
-            // 1. Cancel the timer! If they let go before the threshold, stop it from firing.
             stopLongPressTimer();
 
-            // 2. If the long press already triggered, do NOTHING on release.
             if (_handledLongPress) {
-                _handledLongPress = false; // Reset for next time
+                _handledLongPress = false;
                 return true;
             }
 
-            // is a short click after this
+            if (_lastUpReleaseTime != 0 &&
+                (currentTime - _lastUpReleaseTime) < _doubleClickThreshold) {
 
-            // 3. IS IT A DOUBLE CLICK?
-            if (_lastUpReleaseTime != 0 && (currentTime - _lastUpReleaseTime) < _doubleClickThreshold) {
                 ReleaseLogger.debug("[DEBUG] Double click UP detected -> Vibration Toggle");
                 toggleVibration();
-                _lastUpReleaseTime = 0; 
+                _lastUpReleaseTime = 0;
                 return true;
             }
 
-            // 4. IT IS A SINGLE CLICK
             ReleaseLogger.debug("[DEBUG] Single click UP -> Waiting for double...");
             _lastUpReleaseTime = currentTime;
             return true;
         }
 
-        //  HANDLE DOWN BUTTON
         if (key == WatchUi.KEY_ESC) {
             stopBackLongPressTimer();
 
             if (!_escPressed && !_handledBackLongPress) {
                 return true;
             }
+
             _escPressed = false;
 
-            // If the long press already triggered, do nothing on release.
             if (_handledBackLongPress) {
                 _handledBackLongPress = false;
                 return true;
@@ -207,30 +199,29 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
             return handleShortBack();
         }
 
-
         if (key == WatchUi.KEY_DOWN) {
             if (!_downPressed) {
                 return true;
             }
+
             _downPressed = false;
 
             var app = getApp();
+
             if (app.isFeedbackHidden()) {
-                // The main view already owns the single hidden-feedback notice.
-                // Do not open a second version of that screen.
                 ReleaseLogger.debug("[FEEDBACK] DOWN ignored while feedback is hidden");
                 WatchUi.requestUpdate();
                 return true;
             }
 
-            // Open the merged cadence-quality screen. Do not route back to
-            // AdvancedView, which is the obsolete graph UI.
-            ReleaseLogger.debug("[UI] DOWN pressed - opening cadence display");
+            ReleaseLogger.debug("[UI] DOWN pressed - opening text-free cadence display");
+
             WatchUi.pushView(
-                new CadenceQualityView(),
+                new TextFreeCadenceView(),
                 new CadenceQualityDelegate(),
                 WatchUi.SLIDE_DOWN
             );
+
             return true;
         }
 
@@ -239,12 +230,14 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
 
     function toggleVibration() as Void {
         var app = getApp();
-        
+
         var enabled = app.getVibrationEnabled();
         var newEnabled = !enabled;
+
         app.setVibrationEnabled(newEnabled);
 
         var statusText = newEnabled ? "Vibration ON" : "Vibration OFF";
+
         ReleaseLogger.debug("[UI] " + statusText);
         WatchUi.requestUpdate();
 
@@ -281,57 +274,64 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
 
         if (direction == WatchUi.SWIPE_UP ||
             direction == WatchUi.SWIPE_DOWN) {
+
             if (getApp().isFeedbackHidden()) {
                 ReleaseLogger.debug("[FEEDBACK] Swipe ignored while feedback is hidden");
                 WatchUi.requestUpdate();
                 return true;
             }
 
-            ReleaseLogger.debug("[UI] Vertical swipe - opening cadence display");
+            ReleaseLogger.debug("[UI] Vertical swipe - opening text-free cadence display");
+
             WatchUi.pushView(
-                new CadenceQualityView(),
+                new TextFreeCadenceView(),
                 new CadenceQualityDelegate(),
                 direction == WatchUi.SWIPE_UP ? WatchUi.SLIDE_UP : WatchUi.SLIDE_DOWN
             );
+
             return true;
         }
+
         return false;
     }
 
     function showActivityControlMenu() as Void {
         var menu = new WatchUi.Menu2({ :title => "Activity" });
+
         menu.addItem(new WatchUi.MenuItem("Resume", "Continue", :resume_activity, null));
         menu.addItem(new WatchUi.MenuItem("Pause", "Pause activity", :pause_activity, null));
         menu.addItem(new WatchUi.MenuItem("Stop", "Stop activity", :stop_activity, null));
-        
+
         WatchUi.pushView(menu, new ActivityControlMenuDelegate(self), WatchUi.SLIDE_UP);
     }
 
     function showPausedControlMenu() as Void {
         var menu = new WatchUi.Menu2({ :title => "Activity Paused" });
+
         menu.addItem(new WatchUi.MenuItem("Resume", "Continue", :resume_activity, null));
         menu.addItem(new WatchUi.MenuItem("Stop", "Stop activity", :stop_activity, null));
-        
+
         WatchUi.pushView(menu, new ActivityControlMenuDelegate(self), WatchUi.SLIDE_UP);
     }
 
     function showSaveDiscardMenu() as Void {
         var menu = new WatchUi.Menu2({ :title => "Save Activity?" });
+
         menu.addItem(new WatchUi.MenuItem("Save", "Save session", :save_session, null));
         menu.addItem(new WatchUi.MenuItem("Discard", "Discard session", :discard_session, null));
-        
+
         WatchUi.pushView(menu, new SaveDiscardMenuDelegate(self), WatchUi.SLIDE_UP);
     }
 
     function pushSettingsView() as Void {
-    var settingsView = new SettingsView();
+        var settingsView = new SettingsView();
 
-    WatchUi.pushView(
-        settingsView,
-        new SettingsMenuDelegate(settingsView),
-        WatchUi.SLIDE_UP
-    );
-}
+        WatchUi.pushView(
+            settingsView,
+            new SettingsMenuDelegate(settingsView),
+            WatchUi.SLIDE_UP
+        );
+    }
 
     function setMenuActive(active as Boolean) as Void {
         _menuActive = active;
@@ -342,30 +342,29 @@ class SimpleViewDelegate extends WatchUi.BehaviorDelegate {
         var app = getApp();
 
         if (app.isRecording() || app.isPaused() || app.isStopped()) {
-            //System.println("[UI] Session active - use Stop to exit");
-           ReleaseLogger.debug("[UI] Finish or discard current session first");
-           return true;
+            ReleaseLogger.debug("[UI] Finish or discard current session first");
+            return true;
         }
 
         ReleaseLogger.debug("[UI] Short BACK at idle - exiting app");
         System.exit();
+        return true;
     }
 
     function onBack() as Boolean {
         var app = getApp();
 
         if (app.isRecording() || app.isPaused() || app.isStopped()) {
-           ReleaseLogger.debug("[UI] Finish or discard current session first");
-           return true;
+            ReleaseLogger.debug("[UI] Finish or discard current session first");
+            return true;
         }
 
-        // Non-key BACK input can use the platform's default exit behavior.
         return false;
     }
 }
 
 class ActivityControlMenuDelegate extends WatchUi.Menu2InputDelegate {
-    
+
     private var _parentDelegate;
 
     function initialize(parentDelegate) {
@@ -385,11 +384,12 @@ class ActivityControlMenuDelegate extends WatchUi.Menu2InputDelegate {
                 WatchUi.requestUpdate();
                 return;
             }
+
             ReleaseLogger.debug("[UI] Activity paused");
             _parentDelegate.setMenuActive(false);
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             WatchUi.requestUpdate();
-            
+
         } else if (id == :resume_activity) {
             if (app.isPaused()) {
                 if (!app.resumeRecording()) {
@@ -397,25 +397,30 @@ class ActivityControlMenuDelegate extends WatchUi.Menu2InputDelegate {
                     WatchUi.requestUpdate();
                     return;
                 }
+
                 ReleaseLogger.debug("[UI] Activity resumed");
             }
+
             _parentDelegate.setMenuActive(false);
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             WatchUi.requestUpdate();
-            
+
         } else if (id == :stop_activity) {
             if (!app.stopRecording()) {
                 System.println("[UI] Activity could not be stopped; keeping control menu open");
                 WatchUi.requestUpdate();
                 return;
             }
+
             ReleaseLogger.debug("[UI] Activity stopped");
             WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
             _parentDelegate.setMenuActive(false);
-            
+
             var menu = new WatchUi.Menu2({ :title => "Save Activity?" });
+
             menu.addItem(new WatchUi.MenuItem("Save", "Save session", :save_session, null));
             menu.addItem(new WatchUi.MenuItem("Discard", "Discard session", :discard_session, null));
+
             WatchUi.pushView(menu, new SaveDiscardMenuDelegate(_parentDelegate), WatchUi.SLIDE_UP);
         }
     }
@@ -427,7 +432,7 @@ class ActivityControlMenuDelegate extends WatchUi.Menu2InputDelegate {
 }
 
 class SaveDiscardMenuDelegate extends WatchUi.Menu2InputDelegate {
-    
+
     private var _parentDelegate;
 
     function initialize(parentDelegate) {
@@ -453,8 +458,6 @@ class SaveDiscardMenuDelegate extends WatchUi.Menu2InputDelegate {
 
             if (app.getSummaryEnabled()) {
                 if (app.hasFeedbackSummaryData()) {
-                    // Feedback performance is shown first; SELECT/BACK then
-                    // continues to the existing complete workout summary.
                     WatchUi.switchToView(
                         new FeedbackSummaryView(false),
                         new FeedbackSummaryDelegate(),
@@ -470,23 +473,30 @@ class SaveDiscardMenuDelegate extends WatchUi.Menu2InputDelegate {
             } else {
                 ReleaseLogger.debug("[UI] Summary screen skipped by user preference");
                 app.resetSession();
-                // Close the Save menu and return to the existing main screen.
                 WatchUi.popView(WatchUi.SLIDE_DOWN);
             }
+
         } else if (id == :discard_session) {
             if (!app.discardSession()) {
                 System.println("[UI] Activity could not be discarded; staying on Save/Discard screen");
                 WatchUi.requestUpdate();
                 return;
             }
+
             ReleaseLogger.debug("[UI] Activity discarded");
             _parentDelegate.setMenuActive(false);
-            
+
             var confirmationMenu = new WatchUi.Menu2({ :title => "Activity Discarded" });
+
             confirmationMenu.addItem(new WatchUi.MenuItem("Done", null, :done, null));
-            WatchUi.pushView(confirmationMenu, new ConfirmationDelegate(_parentDelegate), WatchUi.SLIDE_IMMEDIATE);
+
+            WatchUi.pushView(
+                confirmationMenu,
+                new ConfirmationDelegate(_parentDelegate),
+                WatchUi.SLIDE_IMMEDIATE
+            );
         }
-        
+
         WatchUi.requestUpdate();
     }
 
@@ -496,7 +506,7 @@ class SaveDiscardMenuDelegate extends WatchUi.Menu2InputDelegate {
 }
 
 class ConfirmationDelegate extends WatchUi.Menu2InputDelegate {
-    
+
     private var _parentDelegate;
 
     function initialize(parentDelegate) {
@@ -509,7 +519,7 @@ class ConfirmationDelegate extends WatchUi.Menu2InputDelegate {
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
     }
-    
+
     function onBack() as Void {
         _parentDelegate.setMenuActive(false);
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
@@ -518,7 +528,7 @@ class ConfirmationDelegate extends WatchUi.Menu2InputDelegate {
 }
 
 class CustomBackMenuDelegate extends WatchUi.Menu2InputDelegate {
-    
+
     private var _parentDelegate;
 
     function initialize(parentDelegate) {
@@ -528,6 +538,7 @@ class CustomBackMenuDelegate extends WatchUi.Menu2InputDelegate {
 
     function onSelect(item as WatchUi.MenuItem) as Void {
         var id = item.getId();
+
         ReleaseLogger.debug("[DEBUG] Custom back menu item selected: " + id);
 
         if (id == :custom_opt_1) {
