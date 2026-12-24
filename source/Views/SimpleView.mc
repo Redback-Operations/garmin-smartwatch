@@ -31,9 +31,6 @@ class SimpleView extends WatchUi.View {
     private var _alertDuration = 180000; // 3 minutes
     private var _alertInterval = 30000; // 30 seconds
     private var _lastAlertTime = 0;
-    
-    private var _pendingSecondVibe = false;
-    private var _secondVibeTime = 0;
 
     function initialize() {
         WatchUi.View.initialize();
@@ -100,7 +97,6 @@ class SimpleView extends WatchUi.View {
             // guidance and queued vibration feedback are suppressed here.
             _alertStartTime = null;
             _lastZoneState = 0;
-            _pendingSecondVibe = false;
             WatchUi.requestUpdate();
             return;
         }
@@ -125,7 +121,6 @@ class SimpleView extends WatchUi.View {
         }
 
         updateDisplayStrings();
-        checkPendingVibration();
 
         // Layout labels do not erase their previous pixels on every device.
         // Clear first so changing values never ghost or overlap one another.
@@ -188,10 +183,9 @@ class SimpleView extends WatchUi.View {
                 WatchUi.SLIDE_IMMEDIATE
             );
 
-            if (isVibrationOn) {
-                if (_lastZoneState == -1) { triggerSingleVibration(); }
-                else { triggerDoubleVibration(); }
-            }
+            // First pulse for both directions. CadenceAlertView adds the second
+            // "decrease" pulse, because this view is hidden behind the popup.
+            if (isVibrationOn) { triggerSingleVibration(); }
         }
     }
 
@@ -277,29 +271,12 @@ class SimpleView extends WatchUi.View {
     }
 
     // --- Helpers ---
-    function checkPendingVibration() as Void {
-        if (_pendingSecondVibe && System.getTimer() >= _secondVibeTime) {
-            if (Attention has :vibrate) {
-                Attention.vibrate([new Attention.VibeProfile(50, 200)]);
-            }
-            _pendingSecondVibe = false;
-        }
-    }
-    
     function triggerSingleVibration() as Void {
         if (Attention has :vibrate) {
             Attention.vibrate([new Attention.VibeProfile(50, 200)]);
         }
     }
     
-    function triggerDoubleVibration() as Void {
-        if (Attention has :vibrate) {
-            Attention.vibrate([new Attention.VibeProfile(50, 200)]);
-            _pendingSecondVibe = true;
-            _secondVibeTime = System.getTimer() + 240;
-        }
-    }
-
     function drawRecordingIndicator(dc as Dc) as Void {
         var app = Application.getApp();
         if (app.isActivityRecording()) {
