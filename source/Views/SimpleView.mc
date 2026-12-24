@@ -280,7 +280,7 @@ class SimpleView extends WatchUi.View {
     function checkPendingVibration() as Void {
         if (_pendingSecondVibe && System.getTimer() >= _secondVibeTime) {
             if (Attention has :vibrate) {
-                Attention.vibrate([new Attention.VibeProfile(50, 200)]);
+                Attention.vibrate([new Attention.VibeProfile(100, 200)]);
             }
             _pendingSecondVibe = false;
         }
@@ -288,13 +288,13 @@ class SimpleView extends WatchUi.View {
     
     function triggerSingleVibration() as Void {
         if (Attention has :vibrate) {
-            Attention.vibrate([new Attention.VibeProfile(50, 200)]);
+            Attention.vibrate([new Attention.VibeProfile(100, 200)]);
         }
     }
     
     function triggerDoubleVibration() as Void {
         if (Attention has :vibrate) {
-            Attention.vibrate([new Attention.VibeProfile(50, 200)]);
+            Attention.vibrate([new Attention.VibeProfile(100, 200)]);
             _pendingSecondVibe = true;
             _secondVibeTime = System.getTimer() + 240;
         }
