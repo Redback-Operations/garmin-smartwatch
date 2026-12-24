@@ -1,0 +1,860 @@
+======================================
+WCH-09 FR165 INSTALL / ACCESS INVESTIGATION
+Date: Fri 25 Dec 2026 01:39:14 AEDT
+======================================
+
+1. GIT STATUS
+?? run-wch09.sh
+?? test-results/WCH09/
+feature/wch-09-fr165-install-investigation
+ceadbdf WEB-27: Privacy and security review (#140)
+
+2. SDK INFORMATION
+SDK: /Users/riri/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.0-2026-10-20-95888f262
+Connect IQ Compiler version: 9.3.0
+
+3. DEVICE CONFIGURATION
+--- fr165 ---
+c4e771539f1ccc68f1464ced980cd493d57d0cd8e46fa9e844ada36df9631fee  /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165/simulator.json
+17-        }
+18-    ],
+19:    "display": {
+20-        "behaviors": [
+21-            {
+22:                "gesture": "swipeRight",
+23:                "id": "onBack",
+24-                "maxDistToEdge": 81,
+25-                "maxSwipeDuration": 250,
+--
+28-            },
+29-            {
+30:                "gesture": "swipeLeft"
+31-            },
+32-            {
+33:                "gesture": "swipeUp",
+34:                "id": "nextPage"
+35-            },
+36-            {
+37:                "gesture": "swipeDown",
+38:                "id": "previousPage"
+39-            },
+40-            {
+41:                "gesture": "hold"
+42-            },
+43-            {
+44:                "gesture": "release"
+45-            },
+46-            {
+47:                "gesture": "tap",
+48:                "id": "onSelect"
+49-            }
+50-        ],
+--
+1012-        {
+1013-            "behavior": "onSelect",
+1014:            "id": "enter",
+1015-            "location": {
+1016-                "height": 120,
+--
+1022-        {
+1023-            "behavior": "previousPage",
+1024:            "id": "up",
+1025-            "location": {
+1026-                "height": 79,
+--
+1032-        {
+1033-            "behavior": "onMenu",
+1034:            "id": "menu",
+1035-            "isHold": true,
+1036-            "location": {
+--
+1043-        {
+1044-            "behavior": "nextPage",
+1045:            "id": "down",
+1046-            "location": {
+1047-                "height": 76,
+--
+1053-        {
+1054-            "behavior": "onBack",
+1055:            "id": "esc",
+1056-            "location": {
+1057-                "height": 79,
+--- fr165m ---
+deed84d706cd045b21611819595b95458cffe6944488c93b4ba5f1218bb652c4  /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165m/simulator.json
+17-        }
+18-    ],
+19:    "display": {
+20-        "behaviors": [
+21-            {
+22:                "gesture": "swipeRight",
+23:                "id": "onBack",
+24-                "maxDistToEdge": 81,
+25-                "maxSwipeDuration": 250,
+--
+28-            },
+29-            {
+30:                "gesture": "swipeLeft"
+31-            },
+32-            {
+33:                "gesture": "swipeUp",
+34:                "id": "nextPage"
+35-            },
+36-            {
+37:                "gesture": "swipeDown",
+38:                "id": "previousPage"
+39-            },
+40-            {
+41:                "gesture": "hold"
+42-            },
+43-            {
+44:                "gesture": "release"
+45-            },
+46-            {
+47:                "gesture": "tap",
+48:                "id": "onSelect"
+49-            }
+50-        ],
+--
+1012-        {
+1013-            "behavior": "onSelect",
+1014:            "id": "enter",
+1015-            "location": {
+1016-                "height": 114,
+--
+1022-        {
+1023-            "behavior": "previousPage",
+1024:            "id": "up",
+1025-            "location": {
+1026-                "height": 77,
+--
+1032-        {
+1033-            "behavior": "onMenu",
+1034:            "id": "menu",
+1035-            "isHold": true,
+1036-            "location": {
+--
+1043-        {
+1044-            "behavior": "nextPage",
+1045:            "id": "down",
+1046-            "location": {
+1047-                "height": 69,
+--
+1053-        {
+1054-            "behavior": "onBack",
+1055:            "id": "esc",
+1056-            "location": {
+1057-                "height": 80,
+
+4. DEVICE CONFIG DIFFERENCES
+--- /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165/simulator.json	2026-12-06 20:50:56
++++ /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165m/simulator.json	2026-12-06 20:51:01
+@@ -53,8 +53,8 @@
+         "location": {
+             "height": 390,
+             "width": 390,
+-            "x": 86,
+-            "y": 230
++            "x": 94,
++            "y": 221
+         },
+         "shape": "round"
+     },
+\ No newline at end of file
+@@ -1007,26 +1007,26 @@
+         }
+     },
+     "graphicsResourcePoolSize": 2097152,
+-    "image": "fr165.png",
++    "image": "fr165m.png",
+     "keys": [
+         {
+             "behavior": "onSelect",
+             "id": "enter",
+             "location": {
+-                "height": 120,
+-                "width": 79,
+-                "x": 476,
+-                "y": 242
++                "height": 114,
++                "width": 71,
++                "x": 488,
++                "y": 234
+             }
+         },
+         {
+             "behavior": "previousPage",
+             "id": "up",
+             "location": {
+-                "height": 79,
+-                "width": 40,
++                "height": 77,
++                "width": 33,
+                 "x": 0,
+-                "y": 385
++                "y": 376
+             }
+         },
+         {
+\ No newline at end of file
+@@ -1034,30 +1034,30 @@
+             "id": "menu",
+             "isHold": true,
+             "location": {
+-                "height": 79,
+-                "width": 40,
++                "height": 77,
++                "width": 33,
+                 "x": 0,
+-                "y": 385
++                "y": 376
+             }
+         },
+         {
+             "behavior": "nextPage",
+             "id": "down",
+             "location": {
+-                "height": 76,
+-                "width": 62,
+-                "x": 21,
+-                "y": 520
++                "height": 69,
++                "width": 70,
++                "x": 14,
++                "y": 514
+             }
+         },
+         {
+             "behavior": "onBack",
+             "id": "esc",
+             "location": {
+-                "height": 79,
+-                "width": 63,
+-                "x": 478,
+-                "y": 513
++                "height": 80,
++                "width": 57,
++                "x": 488,
++                "y": 502
+             }
+         }
+     ],
+\ No newline at end of file
+
+5. MANIFEST AND BUILD CONFIGURATION
+<?xml version="1.0"?>
+<!-- This is a generated file. It is highly recommended that you DO NOT edit this file. -->
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <!--
+        Use "Monkey C: Edit Application" from the Visual Studio Code command palette
+        to update the application attributes.
+    -->
+    <iq:application id="6bd84874-cd75-47f0-a279-f25a921adcdd" type="watch-app" name="@Strings.AppName" entry="GarminApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0">
+        <!--
+            Use the following from the Visual Studio Code comand palette to edit
+            the build targets:
+            "Monkey C: Set Products by Product Category" - Lets you add all products
+                                       that belong to the same product category
+            "Monkey C: Edit Products" - Lets you add or remove any product
+        -->
+        <iq:products>
+            <iq:product id="fenix7"/>
+            <iq:product id="fenix7pro"/>
+            <iq:product id="fenix7s"/>
+            <iq:product id="fr165"/>
+            <iq:product id="fr165m"/>
+            <iq:product id="fr245"/>
+            <iq:product id="fr245m"/>
+            <iq:product id="fr255"/>
+            <iq:product id="fr255m"/>
+            <iq:product id="fr255s"/>
+            <iq:product id="fr255sm"/>
+            <iq:product id="fr265"/>
+            <iq:product id="fr265s"/>
+            <iq:product id="fr745"/>
+            <iq:product id="fr955"/>
+            <iq:product id="vivoactive5"/>
+        </iq:products>
+        <!--
+            Use "Monkey C: Edit Permissions" from the Visual Studio Code command
+            palette to update permissions.
+        -->
+        <iq:permissions>
+            <iq:uses-permission id="Fit"/>
+            <iq:uses-permission id="FitContributor"/>
+            <iq:uses-permission id="Notifications"/>
+            <iq:uses-permission id="PersistedLocations"/>
+            <iq:uses-permission id="Positioning"/>
+            <iq:uses-permission id="Sensor"/>
+            <iq:uses-permission id="SensorHistory"/>
+            <iq:uses-permission id="SensorLogging"/>
+            <iq:uses-permission id="UserProfile"/>
+        </iq:permissions>
+        <!--
+            Use "Monkey C: Edit Languages" from the Visual Studio Code command
+            palette to edit your compatible language list.
+        -->
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <!--
+            Use "Monkey C: Configure Monkey Barrel" from the Visual Studio Code
+            command palette to edit the included barrels.
+        -->
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>base.sourcePath = source
+base.resourcePath = resources
+project.manifest = manifest.xml
+
+base.excludeAnnotations = releaseOnly
+base.sourcePath = source
+base.resourcePath = resources
+project.manifest = manifest.xml
+
+base.excludeAnnotations = developmentOnly
+
+6. UP BUTTON HANDLING
+source/Delegates/AdvancedViewDelegate.mc:23:        pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc:28:    function onKeyPressed(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/AdvancedViewDelegate.mc:31:        if (key == WatchUi.KEY_UP) {
+source/Delegates/AdvancedViewDelegate.mc:39:    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/AdvancedViewDelegate.mc:43:        if (key == WatchUi.KEY_UP) {
+source/Delegates/AdvancedViewDelegate.mc:49:                pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc:114:            pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc:126:    function pushSettingsView() as Void {
+source/Delegates/SummaryViewDelegate.mc:54:        if (key == WatchUi.KEY_UP || key == WatchUi.KEY_DOWN ||
+source/Delegates/CadenceQualityDelegate.mc:24:    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/SimpleViewDelegate.mc:92:    function onKeyPressed(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/SimpleViewDelegate.mc:95:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SimpleViewDelegate.mc:104:            _longPressTimer.start(method(:triggerLongPress), _longPressThreshold, false);
+source/Delegates/SimpleViewDelegate.mc:152:    function triggerLongPress() as Void {
+source/Delegates/SimpleViewDelegate.mc:155:        _handledLongPress = true; // Tell onKeyReleased to ignore the upcoming release
+source/Delegates/SimpleViewDelegate.mc:157:        pushSettingsView();
+source/Delegates/SimpleViewDelegate.mc:160:    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/SimpleViewDelegate.mc:165:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SimpleViewDelegate.mc:326:    function pushSettingsView() as Void {
+source/Delegates/SettingsDelegates/SummaryPromptDelegate.mc:16:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SettingsDelegates/SettingsMenuDelegates/SummarySettingsMenuDelegate.mc:41:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SettingsDelegates/SettingsMenuDelegates/ResetSettingsDelegate.mc:36:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SettingsDelegates/CadenceTargetDelegate.mc:36:    // instead of delivering KEY_UP/KEY_DOWN to onKey().
+source/Delegates/SettingsDelegates/CadenceTargetDelegate.mc:51:        if (key == WatchUi.KEY_UP) {
+source/Delegates/StartConfirmViewDelgate.mc:17:        if (key == WatchUi.KEY_UP) {
+
+7. SETTINGS VIEW REGISTRATION
+source/GarminApp.mc-1640-    //         totalTime -= (currentTime - _lastPauseTime);
+source/GarminApp.mc-1641-    //     }
+source/GarminApp.mc-1642-
+source/GarminApp.mc-1643-    //     return totalTime / 1000;
+source/GarminApp.mc-1644-    // }
+source/GarminApp.mc:1645:    function getInitialView() {
+source/GarminApp.mc-1646-    return [ new SimpleView(), new SimpleViewDelegate() ];
+source/GarminApp.mc-1647-    }
+source/GarminApp.mc-1648-    // -----------------------
+source/GarminApp.mc-1649-    // Summary Statistics Methods
+source/GarminApp.mc-1650-    // -----------------------
+--
+source/Delegates/AdvancedViewDelegate.mc-18-        return System.getTimer();
+source/Delegates/AdvancedViewDelegate.mc-19-    }
+source/Delegates/AdvancedViewDelegate.mc-20-
+source/Delegates/AdvancedViewDelegate.mc-21-    function onMenu() as Boolean {
+source/Delegates/AdvancedViewDelegate.mc-22-        // Open settings menu from advanced view long press UP
+source/Delegates/AdvancedViewDelegate.mc:23:        pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc-24-        _lastUpReleaseTime = 0;
+source/Delegates/AdvancedViewDelegate.mc-25-        return true;
+source/Delegates/AdvancedViewDelegate.mc-26-    }
+source/Delegates/AdvancedViewDelegate.mc-27-
+source/Delegates/AdvancedViewDelegate.mc-28-    function onKeyPressed(keyEvent as WatchUi.KeyEvent) as Boolean {
+--
+source/Delegates/AdvancedViewDelegate.mc-44-            var pressDuration = currentTime - _upPressStartTime;
+source/Delegates/AdvancedViewDelegate.mc-45-
+source/Delegates/AdvancedViewDelegate.mc-46-            // 1. IS IT A LONG PRESS?
+source/Delegates/AdvancedViewDelegate.mc-47-            if (pressDuration >= _longPressThreshold) {
+source/Delegates/AdvancedViewDelegate.mc-48-                ReleaseLogger.debug("[AdvancedView] Long press UP -> Settings");
+source/Delegates/AdvancedViewDelegate.mc:49:                pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc-50-                _lastUpReleaseTime = 0;
+source/Delegates/AdvancedViewDelegate.mc-51-                return true;
+source/Delegates/AdvancedViewDelegate.mc-52-            }
+source/Delegates/AdvancedViewDelegate.mc-53-
+source/Delegates/AdvancedViewDelegate.mc-54-            // 2. IS IT A DOUBLE CLICK?
+--
+source/Delegates/AdvancedViewDelegate.mc-109-            return true;
+source/Delegates/AdvancedViewDelegate.mc-110-        }
+source/Delegates/AdvancedViewDelegate.mc-111-
+source/Delegates/AdvancedViewDelegate.mc-112-        // Swipe LEFT - Settings
+source/Delegates/AdvancedViewDelegate.mc-113-        if (direction == WatchUi.SWIPE_LEFT) {
+source/Delegates/AdvancedViewDelegate.mc:114:            pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc-115-            return true;
+source/Delegates/AdvancedViewDelegate.mc-116-        }
+source/Delegates/AdvancedViewDelegate.mc-117-
+source/Delegates/AdvancedViewDelegate.mc-118-        return false;
+source/Delegates/AdvancedViewDelegate.mc-119-    }
+--
+source/Delegates/AdvancedViewDelegate.mc-121-    function onBack() as Boolean {
+source/Delegates/AdvancedViewDelegate.mc-122-        pushSimpleView();
+source/Delegates/AdvancedViewDelegate.mc-123-        return true;
+source/Delegates/AdvancedViewDelegate.mc-124-    }
+source/Delegates/AdvancedViewDelegate.mc-125-
+source/Delegates/AdvancedViewDelegate.mc:126:    function pushSettingsView() as Void {
+source/Delegates/AdvancedViewDelegate.mc:127:    var settingsView = new SettingsView();
+source/Delegates/AdvancedViewDelegate.mc-128-
+source/Delegates/AdvancedViewDelegate.mc-129-    WatchUi.switchToView(
+source/Delegates/AdvancedViewDelegate.mc-130-        settingsView,
+source/Delegates/AdvancedViewDelegate.mc:131:        new SettingsMenuDelegate(settingsView),
+source/Delegates/AdvancedViewDelegate.mc-132-        WatchUi.SLIDE_UP
+source/Delegates/AdvancedViewDelegate.mc-133-    );
+source/Delegates/AdvancedViewDelegate.mc-134-}
+source/Delegates/AdvancedViewDelegate.mc-135-
+source/Delegates/AdvancedViewDelegate.mc-136-    function pushSimpleView() as Void {
+--
+source/Delegates/SimpleViewDelegate.mc-152-    function triggerLongPress() as Void {
+source/Delegates/SimpleViewDelegate.mc-153-        _longPressTimer = null;
+source/Delegates/SimpleViewDelegate.mc-154-        ReleaseLogger.debug("[DEBUG] Long press UP detected (Live) -> Settings");
+source/Delegates/SimpleViewDelegate.mc-155-        _handledLongPress = true; // Tell onKeyReleased to ignore the upcoming release
+source/Delegates/SimpleViewDelegate.mc-156-        _lastUpReleaseTime = 0;   // Reset double click math
+source/Delegates/SimpleViewDelegate.mc:157:        pushSettingsView();
+source/Delegates/SimpleViewDelegate.mc-158-    }
+source/Delegates/SimpleViewDelegate.mc-159-
+source/Delegates/SimpleViewDelegate.mc-160-    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/SimpleViewDelegate.mc-161-        var key = keyEvent.getKey();
+source/Delegates/SimpleViewDelegate.mc-162-        var currentTime = getTimeMs();
+--
+source/Delegates/SimpleViewDelegate.mc-321-        menu.addItem(new WatchUi.MenuItem("Discard", "Discard session", :discard_session, null));
+source/Delegates/SimpleViewDelegate.mc-322-
+source/Delegates/SimpleViewDelegate.mc-323-        WatchUi.pushView(menu, new SaveDiscardMenuDelegate(self), WatchUi.SLIDE_UP);
+source/Delegates/SimpleViewDelegate.mc-324-    }
+source/Delegates/SimpleViewDelegate.mc-325-
+source/Delegates/SimpleViewDelegate.mc:326:    function pushSettingsView() as Void {
+source/Delegates/SimpleViewDelegate.mc:327:    var settingsView = new SettingsView();
+source/Delegates/SimpleViewDelegate.mc-328-
+source/Delegates/SimpleViewDelegate.mc-329-    WatchUi.pushView(
+source/Delegates/SimpleViewDelegate.mc-330-        settingsView,
+source/Delegates/SimpleViewDelegate.mc:331:        new SettingsMenuDelegate(settingsView),
+source/Delegates/SimpleViewDelegate.mc-332-        WatchUi.SLIDE_UP
+source/Delegates/SimpleViewDelegate.mc-333-    );
+source/Delegates/SimpleViewDelegate.mc-334-}
+source/Delegates/SimpleViewDelegate.mc-335-
+source/Delegates/SimpleViewDelegate.mc-336-    function setMenuActive(active as Boolean) as Void {
+
+8. AVAILABLE RELEASE BUILDS
+prod/v1.0.1/fr255_v1.0.1.prg
+prod/v1.0.1/fenix7pro_v1.0.1.prg
+prod/v1.0.1/vivoactive5_v1.0.1.prg
+prod/v1.0.1/fenix7_v1.0.1.prg
+prod/v1.0.1/fenix7s_v1.0.1.prg
+prod/v1.0.1/fr255s_v1.0.1.prg
+prod/v1.0.1/fr255m_v1.0.1.prg
+prod/v1.0.1/fr955_v1.0.1.prg
+prod/v1.0.1/fr265_v1.0.1.prg
+prod/v1.0.1/fr265s_v1.0.1.prg
+prod/v1.0.1/fr255sm_v1.0.1.prg
+prod/v1.0.1/fenix7x_v1.0.1.prg
+prod/v1.0.2/fr235_v1.0.2.prg
+prod/v1.0.2/fr245_v1.0.2.prg
+prod/v1.0.4/fr245m_v1.0.4.prg
+prod/v1.0.4/fr165_v1.0.4.prg
+prod/v1.0.3/fr255_v1.0.3.prg
+prod/v1.0.3/fenix7s_v1.0.3.prg
+prod/v1.0.3/fenix7_v1.0.3.prg
+prod/v1.0.3/vivoactive5_v1.0.3.prg
+prod/v1.0.3/fenix7pro_v1.0.3.prg
+prod/v1.0.3/fr955_v1.0.3.prg
+prod/v1.0.3/fr255m_v1.0.3.prg
+prod/v1.0.3/fr255s_v1.0.3.prg
+prod/v1.0.3/fr265_v1.0.3.prg
+prod/v1.0.3/fr265s_v1.0.3.prg
+prod/v1.0.3/fr165m_v1.0.3.prg
+prod/v1.0.3/fr165_v1.0.3.prg
+prod/v1.0.3/fr245_v1.0.3.prg
+prod/v1.0.3/fr255sm_v1.0.3.prg
+
+9. BUILD TESTS
+
+Building fr165-monkey
+ERROR: Unable to load private key: /Users/riri/developer_key.der (No such file or directory)
+usage: monkeyc [-a <arg>] [-b <arg>] [--build-stats <arg>] [-d <arg>]
+       [--debug-log-level <arg>] [--debug-log-output <arg>]
+       [--disable-api-has-check-removal] [--disable-v2-opcodes] [-e]
+       [--Eno-invalid-symbol] [-f <arg>] [-g] [-h] [-i <arg>] [-k] [-l <arg>]
+       [-m <arg>] [--no-gen-styles] [-o <arg>] [-O <arg>] [-p <arg>] [-r] [-t]
+       [-u <arg>] [-v] [-w] [-x <arg>] [-y <arg>] [-z <arg>]
+-a,--apidb <arg>                  API import file
+-b,--apimir <arg>                 API MIR file
+   --build-stats <arg>            Print build stats [0=basic]
+-d,--device <arg>                 Target device
+   --debug-log-level <arg>        Debug logging verbosity [0=errors, 1=basic,
+                                  2=intermediate, 3=verbose]
+   --debug-log-output <arg>       Output log zip file
+   --disable-api-has-check-removalDo not optimize out API has checks
+   --disable-v2-opcodes           Do not use the v2 opcodes
+-e,--package-app                  Create an application package.
+   --Eno-invalid-symbol           Do not error when a symbol is found to be
+                                  invalid
+-f,--jungles <arg>                Jungle files
+-g,--debug                        Print debug output
+-h,--help                         Prints help information
+-i,--import-dbg <arg>             Import api.debug.xml
+-k,--profile                      Enable profiling support
+-l,--typecheck <arg>              Type check [0=off, 1=gradual, 2=informative,
+                                  3=strict]
+-m,--manifest <arg>               Manifest file (deprecated)
+   --no-gen-styles                Do not generate Rez.Styles module
+-o,--output <arg>                 Output file to create
+-O,--optimization <arg>           Optimization level [0=none, 1=basic, 2=fast
+                                  optimizations, 3=slow optimizations]
+                                  [p=optimize performance, z=optimize code
+                                  space]
+-p,--project-info <arg>           projectInfo.xml file to use when compiling
+-r,--release                      Strip debug information
+-t,--unit-test                    Enables compilation of unit tests
+-u,--devices <arg>                devices.xml file to use when compiling
+                                  (deprecated)
+-v,--version                      Prints the compiler version
+-w,--warn                         Show compiler warnings
+-x,--excludes <arg>               Add annotations to the exclude list
+                                  (deprecated)
+-y,--private-key <arg>            Private key to sign builds with
+-z,--rez <arg>                    Resource files (deprecated)
+BUILD FAIL: fr165-monkey
+
+Building fr165-monkey-release
+ERROR: Unable to load private key: /Users/riri/developer_key.der (No such file or directory)
+usage: monkeyc [-a <arg>] [-b <arg>] [--build-stats <arg>] [-d <arg>]
+       [--debug-log-level <arg>] [--debug-log-output <arg>]
+       [--disable-api-has-check-removal] [--disable-v2-opcodes] [-e]
+       [--Eno-invalid-symbol] [-f <arg>] [-g] [-h] [-i <arg>] [-k] [-l <arg>]
+       [-m <arg>] [--no-gen-styles] [-o <arg>] [-O <arg>] [-p <arg>] [-r] [-t]
+       [-u <arg>] [-v] [-w] [-x <arg>] [-y <arg>] [-z <arg>]
+-a,--apidb <arg>                  API import file
+-b,--apimir <arg>                 API MIR file
+   --build-stats <arg>            Print build stats [0=basic]
+-d,--device <arg>                 Target device
+   --debug-log-level <arg>        Debug logging verbosity [0=errors, 1=basic,
+                                  2=intermediate, 3=verbose]
+   --debug-log-output <arg>       Output log zip file
+   --disable-api-has-check-removalDo not optimize out API has checks
+   --disable-v2-opcodes           Do not use the v2 opcodes
+-e,--package-app                  Create an application package.
+   --Eno-invalid-symbol           Do not error when a symbol is found to be
+                                  invalid
+-f,--jungles <arg>                Jungle files
+-g,--debug                        Print debug output
+-h,--help                         Prints help information
+-i,--import-dbg <arg>             Import api.debug.xml
+-k,--profile                      Enable profiling support
+-l,--typecheck <arg>              Type check [0=off, 1=gradual, 2=informative,
+                                  3=strict]
+-m,--manifest <arg>               Manifest file (deprecated)
+   --no-gen-styles                Do not generate Rez.Styles module
+-o,--output <arg>                 Output file to create
+-O,--optimization <arg>           Optimization level [0=none, 1=basic, 2=fast
+                                  optimizations, 3=slow optimizations]
+                                  [p=optimize performance, z=optimize code
+                                  space]
+-p,--project-info <arg>           projectInfo.xml file to use when compiling
+-r,--release                      Strip debug information
+-t,--unit-test                    Enables compilation of unit tests
+-u,--devices <arg>                devices.xml file to use when compiling
+                                  (deprecated)
+-v,--version                      Prints the compiler version
+-w,--warn                         Show compiler warnings
+-x,--excludes <arg>               Add annotations to the exclude list
+                                  (deprecated)
+-y,--private-key <arg>            Private key to sign builds with
+-z,--rez <arg>                    Resource files (deprecated)
+BUILD FAIL: fr165-monkey-release
+
+Building fr165m-monkey
+ERROR: Unable to load private key: /Users/riri/developer_key.der (No such file or directory)
+usage: monkeyc [-a <arg>] [-b <arg>] [--build-stats <arg>] [-d <arg>]
+       [--debug-log-level <arg>] [--debug-log-output <arg>]
+       [--disable-api-has-check-removal] [--disable-v2-opcodes] [-e]
+       [--Eno-invalid-symbol] [-f <arg>] [-g] [-h] [-i <arg>] [-k] [-l <arg>]
+       [-m <arg>] [--no-gen-styles] [-o <arg>] [-O <arg>] [-p <arg>] [-r] [-t]
+       [-u <arg>] [-v] [-w] [-x <arg>] [-y <arg>] [-z <arg>]
+-a,--apidb <arg>                  API import file
+-b,--apimir <arg>                 API MIR file
+   --build-stats <arg>            Print build stats [0=basic]
+-d,--device <arg>                 Target device
+   --debug-log-level <arg>        Debug logging verbosity [0=errors, 1=basic,
+                                  2=intermediate, 3=verbose]
+   --debug-log-output <arg>       Output log zip file
+   --disable-api-has-check-removalDo not optimize out API has checks
+   --disable-v2-opcodes           Do not use the v2 opcodes
+-e,--package-app                  Create an application package.
+   --Eno-invalid-symbol           Do not error when a symbol is found to be
+                                  invalid
+-f,--jungles <arg>                Jungle files
+-g,--debug                        Print debug output
+-h,--help                         Prints help information
+-i,--import-dbg <arg>             Import api.debug.xml
+-k,--profile                      Enable profiling support
+-l,--typecheck <arg>              Type check [0=off, 1=gradual, 2=informative,
+                                  3=strict]
+-m,--manifest <arg>               Manifest file (deprecated)
+   --no-gen-styles                Do not generate Rez.Styles module
+-o,--output <arg>                 Output file to create
+-O,--optimization <arg>           Optimization level [0=none, 1=basic, 2=fast
+                                  optimizations, 3=slow optimizations]
+                                  [p=optimize performance, z=optimize code
+                                  space]
+-p,--project-info <arg>           projectInfo.xml file to use when compiling
+-r,--release                      Strip debug information
+-t,--unit-test                    Enables compilation of unit tests
+-u,--devices <arg>                devices.xml file to use when compiling
+                                  (deprecated)
+-v,--version                      Prints the compiler version
+-w,--warn                         Show compiler warnings
+-x,--excludes <arg>               Add annotations to the exclude list
+                                  (deprecated)
+-y,--private-key <arg>            Private key to sign builds with
+-z,--rez <arg>                    Resource files (deprecated)
+BUILD FAIL: fr165m-monkey
+
+Building fr165m-monkey-release
+ERROR: Unable to load private key: /Users/riri/developer_key.der (No such file or directory)
+usage: monkeyc [-a <arg>] [-b <arg>] [--build-stats <arg>] [-d <arg>]
+       [--debug-log-level <arg>] [--debug-log-output <arg>]
+       [--disable-api-has-check-removal] [--disable-v2-opcodes] [-e]
+       [--Eno-invalid-symbol] [-f <arg>] [-g] [-h] [-i <arg>] [-k] [-l <arg>]
+       [-m <arg>] [--no-gen-styles] [-o <arg>] [-O <arg>] [-p <arg>] [-r] [-t]
+       [-u <arg>] [-v] [-w] [-x <arg>] [-y <arg>] [-z <arg>]
+-a,--apidb <arg>                  API import file
+-b,--apimir <arg>                 API MIR file
+   --build-stats <arg>            Print build stats [0=basic]
+-d,--device <arg>                 Target device
+   --debug-log-level <arg>        Debug logging verbosity [0=errors, 1=basic,
+                                  2=intermediate, 3=verbose]
+   --debug-log-output <arg>       Output log zip file
+   --disable-api-has-check-removalDo not optimize out API has checks
+   --disable-v2-opcodes           Do not use the v2 opcodes
+-e,--package-app                  Create an application package.
+   --Eno-invalid-symbol           Do not error when a symbol is found to be
+                                  invalid
+-f,--jungles <arg>                Jungle files
+-g,--debug                        Print debug output
+-h,--help                         Prints help information
+-i,--import-dbg <arg>             Import api.debug.xml
+-k,--profile                      Enable profiling support
+-l,--typecheck <arg>              Type check [0=off, 1=gradual, 2=informative,
+                                  3=strict]
+-m,--manifest <arg>               Manifest file (deprecated)
+   --no-gen-styles                Do not generate Rez.Styles module
+-o,--output <arg>                 Output file to create
+-O,--optimization <arg>           Optimization level [0=none, 1=basic, 2=fast
+                                  optimizations, 3=slow optimizations]
+                                  [p=optimize performance, z=optimize code
+                                  space]
+-p,--project-info <arg>           projectInfo.xml file to use when compiling
+-r,--release                      Strip debug information
+-t,--unit-test                    Enables compilation of unit tests
+-u,--devices <arg>                devices.xml file to use when compiling
+                                  (deprecated)
+-v,--version                      Prints the compiler version
+-w,--warn                         Show compiler warnings
+-x,--excludes <arg>               Add annotations to the exclude list
+                                  (deprecated)
+-y,--private-key <arg>            Private key to sign builds with
+-z,--rez <arg>                    Resource files (deprecated)
+BUILD FAIL: fr165m-monkey-release
+
+10. SIMULATOR STATUS
+riri             44543  14.2  0.4 412081328  32208   ??  S     1:14am   4:23.10 /Users/riri/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.0-2026-10-20-95888f262/bin/ConnectIQ.app/Contents/MacOS/simulator
+
+11. PREVIOUS TEST EVIDENCE
+test-results/WCH21-regression-test-report.md:10:- Device: Forerunner 165 Music Simulator
+test-results/WCH21-regression-test-report.md:48:| REG-08 | Settings access via UP button | FAIL |
+test-results/WCH21-regression-test-report.md:64:Settings access via the UP button remains unavailable
+test-results/WCH21-regression-test-report.md:66:in the tested simulator environment.
+test-results/WCH21-regression-test-report.md:82:The existing settings access issue remains unresolved.
+test-results/WCH21-regression-test-report.md:88:simulator. Physical devices and extended runtime
+test-results/QA-09-test-summary.md:18:Device: Forerunner 165 Simulator
+test-results/QA-09-test-summary.md:42:| Settings access via UP button | FAIL |
+test-results/QA-09-test-summary.md:102:- Existing settings access issue remained reproducible.
+test-results/QA-09-test-summary.md:110:Regression testing was performed against main commit 88268d3 following the settings menu redesign.
+test-results/QA-09-test-summary.md:124:- Settings access: FAIL
+test-results/QA-09-test-summary.md:126:The redesigned settings menu could not be directly verified because the existing UP button access issue prevented navigation to it.
+test-results/QA-09-test-summary.md:130:### Issue #107 - Settings Menu Access
+test-results/QA-09-test-summary.md:138:- Forerunner 165 device files were reinstalled.
+test-results/QA-09-test-summary.md:140:- The simulator was restarted and TC-08 was retested.
+test-results/QA-09-test-summary.md:146:Joshua reported successful testing on a physical watch. Nick reported successful testing on his simulator.
+test-results/QA-09-test-summary.md:176:- Issue #107: Settings access investigation.
+test-results/QA-09-test-summary.md:178:- Team communication and simulator screen recording.
+test-results/QA-09-test-summary.md:182:- Personal watch testing was performed using the simulator.
+test-results/QA-09-test-summary.md:196:- Verify access to the redesigned settings menu.
+test-results/WCH16/WCH16-Test-Report.md:28:## Manual Simulator Verification
+test-results/WCH16/WCH16-Test-Report.md:94:- Intermittent simulator navigation issues were observed. Their root cause has not been established.
+test-results/WCH09/device-config-diff.txt:1:--- /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165/simulator.json	2026-12-06 20:50:56
+test-results/WCH09/device-config-diff.txt:2:+++ /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165m/simulator.json	2026-12-06 20:51:01
+test-results/WCH09/device-config-diff.txt:19:-    "image": "fr165.png",
+test-results/WCH09/device-config-diff.txt:20:+    "image": "fr165m.png",
+test-results/WCH09/investigation-log.txt:2:WCH-09 FR165 INSTALL / ACCESS INVESTIGATION
+test-results/WCH09/investigation-log.txt:9:feature/wch-09-fr165-install-investigation
+test-results/WCH09/investigation-log.txt:17:--- fr165 ---
+test-results/WCH09/investigation-log.txt:18:c4e771539f1ccc68f1464ced980cd493d57d0cd8e46fa9e844ada36df9631fee  /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165/simulator.json
+test-results/WCH09/investigation-log.txt:82:--- fr165m ---
+test-results/WCH09/investigation-log.txt:83:deed84d706cd045b21611819595b95458cffe6944488c93b4ba5f1218bb652c4  /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165m/simulator.json
+test-results/WCH09/investigation-log.txt:149:--- /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165/simulator.json	2026-12-06 20:50:56
+test-results/WCH09/investigation-log.txt:150:+++ /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165m/simulator.json	2026-12-06 20:51:01
+test-results/WCH09/investigation-log.txt:167:-    "image": "fr165.png",
+test-results/WCH09/investigation-log.txt:168:+    "image": "fr165m.png",
+test-results/WCH09/investigation-log.txt:263:            <iq:product id="fr165"/>
+test-results/WCH09/investigation-log.txt:264:            <iq:product id="fr165m"/>
+test-results/WCH09/investigation-log.txt:316:6. UP BUTTON HANDLING
+test-results/WCH09/investigation-log.txt:317:source/Delegates/AdvancedViewDelegate.mc:23:        pushSettingsView();
+test-results/WCH09/investigation-log.txt:322:source/Delegates/AdvancedViewDelegate.mc:49:                pushSettingsView();
+test-results/WCH09/investigation-log.txt:323:source/Delegates/AdvancedViewDelegate.mc:114:            pushSettingsView();
+test-results/WCH09/investigation-log.txt:324:source/Delegates/AdvancedViewDelegate.mc:126:    function pushSettingsView() as Void {
+test-results/WCH09/investigation-log.txt:332:source/Delegates/SimpleViewDelegate.mc:157:        pushSettingsView();
+test-results/WCH09/investigation-log.txt:335:source/Delegates/SimpleViewDelegate.mc:326:    function pushSettingsView() as Void {
+test-results/WCH09/investigation-log.txt:336:source/Delegates/SettingsDelegates/SummaryPromptDelegate.mc:16:        if (key == WatchUi.KEY_UP) {
+test-results/WCH09/investigation-log.txt:337:source/Delegates/SettingsDelegates/SettingsMenuDelegates/SummarySettingsMenuDelegate.mc:41:        if (key == WatchUi.KEY_UP) {
+test-results/WCH09/investigation-log.txt:338:source/Delegates/SettingsDelegates/SettingsMenuDelegates/ResetSettingsDelegate.mc:36:        if (key == WatchUi.KEY_UP) {
+test-results/WCH09/investigation-log.txt:339:source/Delegates/SettingsDelegates/CadenceTargetDelegate.mc:36:    // instead of delivering KEY_UP/KEY_DOWN to onKey().
+test-results/WCH09/investigation-log.txt:340:source/Delegates/SettingsDelegates/CadenceTargetDelegate.mc:51:        if (key == WatchUi.KEY_UP) {
+test-results/WCH09/investigation-log.txt:343:7. SETTINGS VIEW REGISTRATION
+test-results/WCH09/investigation-log.txt:360:source/Delegates/AdvancedViewDelegate.mc-22-        // Open settings menu from advanced view long press UP
+test-results/WCH09/investigation-log.txt:361:source/Delegates/AdvancedViewDelegate.mc:23:        pushSettingsView();
+test-results/WCH09/investigation-log.txt:372:source/Delegates/AdvancedViewDelegate.mc-48-                ReleaseLogger.debug("[AdvancedView] Long press UP -> Settings");
+test-results/WCH09/investigation-log.txt:373:source/Delegates/AdvancedViewDelegate.mc:49:                pushSettingsView();
+test-results/WCH09/investigation-log.txt:383:source/Delegates/AdvancedViewDelegate.mc-112-        // Swipe LEFT - Settings
+test-results/WCH09/investigation-log.txt:385:source/Delegates/AdvancedViewDelegate.mc:114:            pushSettingsView();
+test-results/WCH09/investigation-log.txt:397:source/Delegates/AdvancedViewDelegate.mc:126:    function pushSettingsView() as Void {
+test-results/WCH09/investigation-log.txt:398:source/Delegates/AdvancedViewDelegate.mc:127:    var settingsView = new SettingsView();
+test-results/WCH09/investigation-log.txt:401:source/Delegates/AdvancedViewDelegate.mc-130-        settingsView,
+test-results/WCH09/investigation-log.txt:402:source/Delegates/AdvancedViewDelegate.mc:131:        new SettingsMenuDelegate(settingsView),
+test-results/WCH09/investigation-log.txt:411:source/Delegates/SimpleViewDelegate.mc-154-        ReleaseLogger.debug("[DEBUG] Long press UP detected (Live) -> Settings");
+test-results/WCH09/investigation-log.txt:414:source/Delegates/SimpleViewDelegate.mc:157:        pushSettingsView();
+test-results/WCH09/investigation-log.txt:426:source/Delegates/SimpleViewDelegate.mc:326:    function pushSettingsView() as Void {
+test-results/WCH09/investigation-log.txt:427:source/Delegates/SimpleViewDelegate.mc:327:    var settingsView = new SettingsView();
+test-results/WCH09/investigation-log.txt:430:source/Delegates/SimpleViewDelegate.mc-330-        settingsView,
+test-results/WCH09/investigation-log.txt:431:source/Delegates/SimpleViewDelegate.mc:331:        new SettingsMenuDelegate(settingsView),
+test-results/WCH09/investigation-log.txt:454:prod/v1.0.4/fr165_v1.0.4.prg
+test-results/WCH09/investigation-log.txt:465:prod/v1.0.3/fr165m_v1.0.3.prg
+test-results/WCH09/investigation-log.txt:466:prod/v1.0.3/fr165_v1.0.3.prg
+test-results/WCH09/investigation-log.txt:472:Building fr165-monkey
+test-results/WCH09/investigation-log.txt:517:BUILD FAIL: fr165-monkey
+test-results/WCH09/investigation-log.txt:519:Building fr165-monkey-release
+test-results/WCH09/investigation-log.txt:564:BUILD FAIL: fr165-monkey-release
+test-results/WCH09/investigation-log.txt:566:Building fr165m-monkey
+test-results/WCH09/investigation-log.txt:611:BUILD FAIL: fr165m-monkey
+test-results/WCH09/investigation-log.txt:613:Building fr165m-monkey-release
+test-results/WCH09/investigation-log.txt:658:BUILD FAIL: fr165m-monkey-release
+test-results/WCH09/investigation-log.txt:660:10. SIMULATOR STATUS
+test-results/WCH09/investigation-log.txt:661:riri             44543  14.2  0.4 412081328  32208   ??  S     1:14am   4:23.10 /Users/riri/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-9.3.0-2026-10-20-95888f262/bin/ConnectIQ.app/Contents/MacOS/simulator
+test-results/QA-02-baseline-test-report.md:10:* Testing method: Manual simulator testing
+test-results/QA-02-baseline-test-report.md:26:TC-08	Settings menu access	Settings menu opened successfully using the simulator mouse drag-up method.	PASS
+test-results/QA-02-baseline-test-report.md:43:Settings Menu Access
+test-results/QA-02-baseline-test-report.md:45:Expected behaviour: Holding the UP button should open the application settings menu.
+test-results/QA-02-baseline-test-report.md:47:Actual behaviour: The settings menu did not open after multiple attempts to press and hold the UP button.
+test-results/QA-02-baseline-test-report.md:49:Environment: Forerunner 165 simulator, application version v1.0.4.
+test-results/QA-02-baseline-test-report.md:51:Recommendation: Investigate the UP button event handling and confirm whether the issue is related to the simulator or the application.
+test-results/QA-02-baseline-test-report.md:53:The root cause has not been confirmed. Retrieving the previously saved workout summary through the settings menu could not be verified.
+test-results/QA-02-baseline-test-report.md:76:Testing was performed using the Connect IQ simulator rather than a physical Garmin watch. Physical vibration, sensor accuracy, QC calculation accuracy and saved workout retrieval were not independently verified.
+test-results/QA-02-baseline-test-report.md:80:The baseline testing confirmed that the main activity recording workflow and live metric display were functional in the simulator. One issue was identified with accessing the settings menu using the UP button.
+test-results/QA-02-baseline-test-report.md:86:Following feedback from Joshua and Nick, further troubleshooting was performed for the settings access issue (GitHub Issue #107).
+test-results/QA-02-baseline-test-report.md:92:- Checked the installed device files through Connect IQ SDK Manager.
+test-results/QA-02-baseline-test-report.md:94:- Reinstalled the Forerunner 165 device files.
+test-results/QA-02-baseline-test-report.md:96:- Fully restarted the simulator and retested TC-08.
+test-results/QA-02-baseline-test-report.md:98:- The UP button still failed to open the settings menu.
+test-results/QA-02-baseline-test-report.md:102:Joshua reported successful testing on a physical watch, while Nick reported successful testing on his simulator.
+test-results/QA-02-baseline-test-report.md:106:The issue remains reproducible in my local simulator environment. The root cause has not been confirmed.
+test-results/QA-02-baseline-test-report.md:114:TC-08: Settings menu access - PASS
+test-results/QA-02-baseline-test-report.md:116:The settings menu was successfully opened by clicking and holding the middle of the simulator screen with the mouse, then dragging upwards.
+test-results/QA-02-baseline-test-report.md:134:The reason why the normal UP button long press did not work remains unconfirmed. Physical device compatibility and saved workout retrieval were not independently verified during this follow-up.
+test-results/run-20261122T001705Z-5rZxYI.log:22:test_post_feedback_is_persisted_and_available_from_settings (test_feedback_mode.FeedbackModeTests.test_post_feedback_is_persisted_and_available_from_settings) ... ok
+test-results/run-20261122T001705Z-5rZxYI.log:28:test_settings_cards_use_shared_responsive_renderer (test_responsive_ui.ResponsiveUiTests.test_settings_cards_use_shared_responsive_renderer) ... ok
+test-results/run-20261122T001705Z-5rZxYI.log:39:test_main_view_stacks_settings_and_preserves_back_long_press (test_ui_navigation_delegates.UiNavigationDelegateTests.test_main_view_stacks_settings_and_preserves_back_long_press) ... ok
+test-results/run-20261122T001705Z-5rZxYI.log:40:test_settings_cards_pop_back_to_settings_root (test_ui_navigation_delegates.UiNavigationDelegateTests.test_settings_cards_pop_back_to_settings_root) ... ok
+test-results/run-20261122T001705Z-5rZxYI.log:41:test_settings_entry_is_stacked_and_back_unstacks_it (test_ui_navigation_delegates.UiNavigationDelegateTests.test_settings_entry_is_stacked_and_back_unstacks_it) ... ok
+test-results/run-20261122T001705Z-5rZxYI.log:42:test_settings_ring_has_one_consistent_order (test_ui_navigation_delegates.UiNavigationDelegateTests.test_settings_ring_has_one_consistent_order) ... ok
+test-results/run-20261122T001705Z-5rZxYI.log:43:test_settings_ring_replaces_cards_instead_of_growing_stack (test_ui_navigation_delegates.UiNavigationDelegateTests.test_settings_ring_replaces_cards_instead_of_growing_stack) ... ok
+test-results/run-20261122T001705Z-5rZxYI.log:46:test_settings_summary_reads_saved_workout_not_live_activity (test_workout_summary_persistence.WorkoutSummaryPersistenceTests.test_settings_summary_reads_saved_workout_not_live_activity) ... ok
+docs/WCH-08-release-notes.md:14:The Garmin Watch application provides cadence-based running feedback, activity recording, live metrics, configurable settings and post-run summaries.
+docs/WCH-08-release-notes.md:20:- Scrollable Garmin-style settings menu.
+docs/WCH-08-release-notes.md:36:- Forerunner 165 (fr165).
+docs/WCH-08-release-notes.md:76:FR165 release build:
+docs/WCH-08-release-notes.md:86:## 6. Preliminary Simulator Verification - 6 December
+docs/WCH-08-release-notes.md:94:- Settings navigation: PASS.
+docs/WCH-08-release-notes.md:98:- Settings persistence: PASS.
+docs/WCH-08-release-notes.md:106:The cadence target was changed to 170 spm and remained saved after restarting the simulator.
+docs/WCH-08-release-notes.md:118:- Settings access: PASS.
+docs/WCH-08-release-notes.md:136:FR165 release build:
+docs/WCH-08-release-notes.md:140:- UP button and settings access: PASS.
+docs/WCH-08-release-notes.md:154:The previously reported UP button issue was not reproduced on the latest FR165 release candidate.
+docs/WCH-08-release-notes.md:156:The settings menu opened successfully using the UP button.
+docs/WCH-08-release-notes.md:168:- Installed target device definitions.
+docs/WCH-08-release-notes.md:172:FR165 release:
+docs/WCH-08-release-notes.md:174:    monkeyc -f monkey-release.jungle -d fr165 -y developer_key.der -o fr165_release.prg -r -w
+docs/WCH-08-release-notes.md:186:## 10. Installation Instructions
+docs/WCH-08-release-notes.md:188:Start the Connect IQ simulator before running:
+docs/WCH-08-release-notes.md:190:    monkeydo fr165_release.prg fr165
+docs/WCH-08-release-notes.md:194:Physical device installation:
+docs/WCH-08-release-notes.md:204:Physical installation has not been verified as part of this task.
+docs/WCH-08-release-notes.md:240:- [x] Verify settings access.
+docs/WCH-08-release-notes.md:244:- [x] Update installation instructions.
+docs/WCH-08-release-notes.md:256:- [FR245 Music preliminary settings](../test-results/WCH08-FR245M-Settings.png)
+docs/WCH-08-release-notes.md:264:- [FR165 settings verification](../test-results/WCH08-FR165-Settings-PASS.png)
+docs/WCH-08-release-notes.md:268:Release preparation and simulator smoke testing have been completed for the two selected devices.
+docs/feature-audit/FEATURE_AUDIT.md:5:Test target: Garmin Connect IQ SDK 9.2.0, fēnix 7 simulator (firmware profile 5.2.0)
+docs/feature-audit/FEATURE_AUDIT.md:82:| Vibration toggle | Partially working | Toggle and confirmation view work, but the preference is not persisted. Physical vibration cannot be felt in the desktop simulator. |
+docs/feature-audit/FEATURE_AUDIT.md:87:| Settings navigation | Partially working | Cadence, graph, summary, and reset cards exist; profile and feedback settings are unreachable from the current route. |
+docs/feature-audit/FEATURE_AUDIT.md:89:| Reset settings | Not working | Reset writes different property keys and then saves the current values back, so most settings are not reset. |
+docs/feature-audit/FEATURE_AUDIT.md:90:| Profile settings | Not working | Profile view and pickers exist but have no route from the active settings carousel. |
+docs/feature-audit/FEATURE_AUDIT.md:103:| `SettingsView` | Working | Landing card renders and opens cadence settings. |
+docs/feature-audit/FEATURE_AUDIT.md:104:| `CadenceSettingsMenuView` | Working | Card renders and opens target selection. |
+docs/feature-audit/FEATURE_AUDIT.md:106:| `BarChartSettingsMenuView` | Working | Card renders and opens duration selection. |
+docs/feature-audit/FEATURE_AUDIT.md:108:| `SummarySettingsMenuView` | Not working | Tap/select is a no-op. |
+docs/feature-audit/FEATURE_AUDIT.md:109:| `SummaryPromptView` | Not working | Implemented but unreachable from Summary settings. |
+docs/feature-audit/FEATURE_AUDIT.md:110:| `ResetSettingsView` | Not working | UI flow exists, but the reset operation does not reset the actual stored settings. |
+docs/feature-audit/FEATURE_AUDIT.md:111:| `ProfileSettingsMenuView` | Not working | Implemented but unreachable. |
+docs/feature-audit/FEATURE_AUDIT.md:123:| Main Up long press/Menu | Partially working | Opens settings; several settings routes are incomplete. |
+docs/feature-audit/FEATURE_AUDIT.md:138:| Reset Yes | Not working | Reports success but leaves most active/stored settings unchanged. |
+docs/feature-audit/FEATURE_AUDIT.md:206:1. Open Settings.
+docs/feature-audit/FEATURE_AUDIT.md:214:### BUG-06: Reset Settings does not reset the active stored values
+docs/feature-audit/FEATURE_AUDIT.md:221:2. Open Reset Settings and choose Yes.
+docs/feature-audit/FEATURE_AUDIT.md:222:3. Reopen the settings or restart the app.
+docs/feature-audit/FEATURE_AUDIT.md:224:Expected: All settings return to documented defaults.
+docs/feature-audit/FEATURE_AUDIT.md:296:### BUG-12: Several settings/features are unreachable or placeholders
+docs/feature-audit/FEATURE_AUDIT.md:302:1. Open Settings.
+
+12. ORIGINAL PRG HASHES
+db28129e55bd49e6e0c76e1a8a7288594097a955a2caad5e8d853261880fbb75  prod/v1.0.1/fr255_v1.0.1.prg
+dbeeb37224e2dec2195c6ca66575e31f69356cda9753f85deaf5b1b522ad77ae  prod/v1.0.1/fenix7pro_v1.0.1.prg
+8981e80da50da1996469620fc315240095d3ba41d9399637dd2e2c13e3307c6d  prod/v1.0.1/vivoactive5_v1.0.1.prg
+dbeeb37224e2dec2195c6ca66575e31f69356cda9753f85deaf5b1b522ad77ae  prod/v1.0.1/fenix7_v1.0.1.prg
+dbeeb37224e2dec2195c6ca66575e31f69356cda9753f85deaf5b1b522ad77ae  prod/v1.0.1/fenix7s_v1.0.1.prg
+db28129e55bd49e6e0c76e1a8a7288594097a955a2caad5e8d853261880fbb75  prod/v1.0.1/fr255s_v1.0.1.prg
+db28129e55bd49e6e0c76e1a8a7288594097a955a2caad5e8d853261880fbb75  prod/v1.0.1/fr255m_v1.0.1.prg
+dbeeb37224e2dec2195c6ca66575e31f69356cda9753f85deaf5b1b522ad77ae  prod/v1.0.1/fr955_v1.0.1.prg
+51bdf1b000ca67fa747cc955139db0a61e893c7b4af64143ebbddacaa65a2259  prod/v1.0.1/fr265_v1.0.1.prg
+51bdf1b000ca67fa747cc955139db0a61e893c7b4af64143ebbddacaa65a2259  prod/v1.0.1/fr265s_v1.0.1.prg
+db28129e55bd49e6e0c76e1a8a7288594097a955a2caad5e8d853261880fbb75  prod/v1.0.1/fr255sm_v1.0.1.prg
+dbeeb37224e2dec2195c6ca66575e31f69356cda9753f85deaf5b1b522ad77ae  prod/v1.0.1/fenix7x_v1.0.1.prg
+56e05f869f51ce4ae8e593340b2f435f95accb92eab7ddb144779f0aedfa5441  prod/v1.0.2/fr235_v1.0.2.prg
+26d919f5d248288a7fab2d364e1f27568e9d911fd61182c1ab0f0f417ba2fba5  prod/v1.0.2/fr245_v1.0.2.prg
+67a2df37c88211994308bfbd78dcf681ed800c30a885265c677b9469336f6b55  prod/v1.0.4/fr245m_v1.0.4.prg
+269a574d999a7000de4929b6b9eb5eb60ed59595ee133376801a9f7d68ae4189  prod/v1.0.4/fr165_v1.0.4.prg
+d8fe9bb44f40cbd1374688c4055a37b352b145aa2d703bc16fe3fffcaf3d54f1  prod/v1.0.3/fr255_v1.0.3.prg
+f9c816b86e64512606130135432ee9180c94f2efc91980823fc703933f480dc8  prod/v1.0.3/fenix7s_v1.0.3.prg
+0f4a4cfb51d28223c26b7d9254530dc8ecbeaa78fafd51319ff7a62f9db9169e  prod/v1.0.3/fenix7_v1.0.3.prg
+5c1e6e83bace2de2a12e0ee58dd2bee81c2a2e188135e9e201d1180b539db51a  prod/v1.0.3/vivoactive5_v1.0.3.prg
+8609de3a6a8ce69986bc1e53d1d95cd74c3cdd9f22d71220d29dd4a81615ca6d  prod/v1.0.3/fenix7pro_v1.0.3.prg
+ef25d2abd588facfb16936bdc197de80bef7835db98d257039714ef329648355  prod/v1.0.3/fr955_v1.0.3.prg
+8f27d80e378f1e2eca9c021bfcc842e038693fb8b3bb07693b429ed6f98367db  prod/v1.0.3/fr255m_v1.0.3.prg
+483489916f2d2903b4f4250a7e4f4d509b7bf76e21f35c452668e619c5d7a7b3  prod/v1.0.3/fr255s_v1.0.3.prg
+8ca3f205fefbfb95a02808c6ca95d272101651dceab19bfae7d284dcef8d858e  prod/v1.0.3/fr265_v1.0.3.prg
+a8bc15cbcb48ef5d3db3561052c73f353c596bc08521546cab526ad4be4c7ea7  prod/v1.0.3/fr265s_v1.0.3.prg
+055c1105749cd9689f5c0937683e7b420cd4f85b7747f32fd416bb73a113c96c  prod/v1.0.3/fr165m_v1.0.3.prg
+66895d140fcce45bc14481dc05a8a448e8c35221b75bf39ff2446dd81484ecb1  prod/v1.0.3/fr165_v1.0.3.prg
+3124725e79fc14f409ac77e7f01b2c0275c6c15f6d21854f5cb91b0a0886160d  prod/v1.0.3/fr245_v1.0.3.prg
+9fcc71183697574ee995a1f6e9e06bce63a95c71fc8932d047d121b6827a1ac1  prod/v1.0.3/fr255sm_v1.0.3.prg
+
+13. GENERATING INVESTIGATION REPORT
+
+======================================
+WCH-09 INVESTIGATION COMMANDS COMPLETE
+======================================
+Report: /Users/riri/Desktop/garmin-wch09/test-results/WCH09/WCH-09-Investigation-Report.md
+Log: /Users/riri/Desktop/garmin-wch09/test-results/WCH09/investigation-log.txt
+Device comparison: /Users/riri/Desktop/garmin-wch09/test-results/WCH09/device-config-diff.txt
+Builds: /Users/riri/Desktop/garmin-wch09/test-results/WCH09/build/

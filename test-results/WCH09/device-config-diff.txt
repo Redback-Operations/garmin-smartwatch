@@ -1,0 +1,93 @@
+--- /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165/simulator.json	2026-12-06 20:50:56
++++ /Users/riri/Library/Application Support/Garmin/ConnectIQ/Devices/fr165m/simulator.json	2026-12-06 20:51:01
+@@ -53,8 +53,8 @@
+         "location": {
+             "height": 390,
+             "width": 390,
+-            "x": 86,
+-            "y": 230
++            "x": 94,
++            "y": 221
+         },
+         "shape": "round"
+     },
+\ No newline at end of file
+@@ -1007,26 +1007,26 @@
+         }
+     },
+     "graphicsResourcePoolSize": 2097152,
+-    "image": "fr165.png",
++    "image": "fr165m.png",
+     "keys": [
+         {
+             "behavior": "onSelect",
+             "id": "enter",
+             "location": {
+-                "height": 120,
+-                "width": 79,
+-                "x": 476,
+-                "y": 242
++                "height": 114,
++                "width": 71,
++                "x": 488,
++                "y": 234
+             }
+         },
+         {
+             "behavior": "previousPage",
+             "id": "up",
+             "location": {
+-                "height": 79,
+-                "width": 40,
++                "height": 77,
++                "width": 33,
+                 "x": 0,
+-                "y": 385
++                "y": 376
+             }
+         },
+         {
+\ No newline at end of file
+@@ -1034,30 +1034,30 @@
+             "id": "menu",
+             "isHold": true,
+             "location": {
+-                "height": 79,
+-                "width": 40,
++                "height": 77,
++                "width": 33,
+                 "x": 0,
+-                "y": 385
++                "y": 376
+             }
+         },
+         {
+             "behavior": "nextPage",
+             "id": "down",
+             "location": {
+-                "height": 76,
+-                "width": 62,
+-                "x": 21,
+-                "y": 520
++                "height": 69,
++                "width": 70,
++                "x": 14,
++                "y": 514
+             }
+         },
+         {
+             "behavior": "onBack",
+             "id": "esc",
+             "location": {
+-                "height": 79,
+-                "width": 63,
+-                "x": 478,
+-                "y": 513
++                "height": 80,
++                "width": 57,
++                "x": 488,
++                "y": 502
+             }
+         }
+     ],
+\ No newline at end of file
