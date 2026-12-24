@@ -144,7 +144,7 @@ class AdvancedView extends WatchUi.View {
 
     function triggerSingleVibration() as Void {
         if (Attention has :vibrate) {
-            Attention.vibrate([new Attention.VibeProfile(50, 200)]);
+            Attention.vibrate([new Attention.VibeProfile(100, 200)]);
         }
     }
 
