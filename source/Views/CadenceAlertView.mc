@@ -20,7 +20,7 @@ class CadenceAlertView extends WatchUi.View {
 
     function onShow() as Void {
         _closeTimer = new Timer.Timer();
-        _closeTimer.start(method(:dismissPopup), 3000, false);
+        _closeTimer.start(method(:dismissPopup), 5000, false);
     }
 
     function onHide() as Void {
