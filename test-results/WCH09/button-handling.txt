@@ -1,0 +1,25 @@
+source/Delegates/AdvancedViewDelegate.mc:23:        pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc:28:    function onKeyPressed(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/AdvancedViewDelegate.mc:31:        if (key == WatchUi.KEY_UP) {
+source/Delegates/AdvancedViewDelegate.mc:39:    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/AdvancedViewDelegate.mc:43:        if (key == WatchUi.KEY_UP) {
+source/Delegates/AdvancedViewDelegate.mc:49:                pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc:114:            pushSettingsView();
+source/Delegates/AdvancedViewDelegate.mc:126:    function pushSettingsView() as Void {
+source/Delegates/SummaryViewDelegate.mc:54:        if (key == WatchUi.KEY_UP || key == WatchUi.KEY_DOWN || 
+source/Delegates/CadenceQualityDelegate.mc:24:    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/SimpleViewDelegate.mc:92:    function onKeyPressed(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/SimpleViewDelegate.mc:95:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SimpleViewDelegate.mc:104:            _longPressTimer.start(method(:triggerLongPress), _longPressThreshold, false); 
+source/Delegates/SimpleViewDelegate.mc:152:    function triggerLongPress() as Void {
+source/Delegates/SimpleViewDelegate.mc:155:        _handledLongPress = true; // Tell onKeyReleased to ignore the upcoming release
+source/Delegates/SimpleViewDelegate.mc:157:        pushSettingsView();
+source/Delegates/SimpleViewDelegate.mc:160:    function onKeyReleased(keyEvent as WatchUi.KeyEvent) as Boolean {
+source/Delegates/SimpleViewDelegate.mc:165:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SimpleViewDelegate.mc:326:    function pushSettingsView() as Void {
+source/Delegates/SettingsDelegates/SummaryPromptDelegate.mc:16:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SettingsDelegates/SettingsMenuDelegates/SummarySettingsMenuDelegate.mc:41:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SettingsDelegates/SettingsMenuDelegates/ResetSettingsDelegate.mc:36:        if (key == WatchUi.KEY_UP) {
+source/Delegates/SettingsDelegates/CadenceTargetDelegate.mc:36:    // instead of delivering KEY_UP/KEY_DOWN to onKey().
+source/Delegates/SettingsDelegates/CadenceTargetDelegate.mc:51:        if (key == WatchUi.KEY_UP) {
+source/Delegates/StartConfirmViewDelgate.mc:17:        if (key == WatchUi.KEY_UP) {
