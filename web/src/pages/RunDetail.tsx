@@ -257,10 +257,18 @@ function SavedRunReview({ id }: { id: string }) {
   return <p role="status">Loading run…</p>;
 }
 
+// WEB-12: saved runs can store feedback as true/false or 1/0, so use 1/0 for the chart
+function feedbackNumber(value: RunPoint["feedback_visible"]): number | null {
+  if (value === true || value === 1) return 1;
+  if (value === false || value === 0) return 0;
+  return null;
+}
+
 function RunReview({ id, run, sample = false }: { id: string; run: RunData; sample?: boolean }) {
   const cadenceData = run.points.map((point) => ({
     time: point.elapsed_s / 60,
     cadence: point.cadence_spm,
+    feedback: feedbackNumber(point.feedback_visible),
   }));
   const [zoom, setZoom] = useState<{ id: string; range: ChartRange } | null>(
     null,

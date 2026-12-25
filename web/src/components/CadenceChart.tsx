@@ -13,6 +13,7 @@ import {
 } from "recharts";
 import "./CadenceChartZoom.css";
 import { useState } from "react";
+import { hasFeedbackData, hiddenPeriods, timeInZoneByFeedback } from "../utils/feedback";
 
 const TARGET_CADENCE = 160;
 const LOWER_LIMIT = TARGET_CADENCE * 0.95;
@@ -21,6 +22,8 @@ const UPPER_LIMIT = TARGET_CADENCE * 1.05;
 type CadencePoint = {
   time: number;
   cadence: number | null;
+  // WEB-12: 1 = feedback visible, 0 = feedback hidden, null = not recorded
+  feedback?: number | null;
 };
 
 const dummyData: CadencePoint[] = [
@@ -120,6 +123,18 @@ export default function CadenceChart({
   const visible = data.slice(startIndex, endIndex + 1);
 
   const percentageInZone = calculateTimeInZone(visible);
+
+  // WEB-12: only show the visible vs hidden parts if the file recorded them
+  const showFeedback = hasFeedbackData(data);
+  const hiddenParts = hiddenPeriods(data);
+  const zoneByFeedback = timeInZoneByFeedback(visible, LOWER_LIMIT, UPPER_LIMIT);
+
+  function showPercent(value: number | null): string {
+    if (value === null) {
+      return "N/A";
+    }
+    return `${value.toFixed(1)}%`;
+  }
   const cadences = visible
     .map((point) => point.cadence)
     .filter((value): value is number => typeof value === "number" && value > 0);
@@ -237,6 +252,40 @@ export default function CadenceChart({
               : `${percentageInZone.toFixed(1)}%`}
           </p>
         </div>
+
+        {showFeedback && (
+          <div
+            style={{
+              backgroundColor: "#eff6ff",
+              padding: "16px",
+              borderRadius: "8px",
+              border: "1px solid #bfdbfe",
+              textAlign: "center",
+            }}
+          >
+            <strong>In zone, feedback visible</strong>
+            <p style={{ fontSize: "22px", margin: "8px 0 0", fontWeight: "bold" }}>
+              {showPercent(zoneByFeedback.visible)}
+            </p>
+          </div>
+        )}
+
+        {showFeedback && (
+          <div
+            style={{
+              backgroundColor: "#f1f5f9",
+              padding: "16px",
+              borderRadius: "8px",
+              border: "1px solid #cbd5e1",
+              textAlign: "center",
+            }}
+          >
+            <strong>In zone, feedback hidden</strong>
+            <p style={{ fontSize: "22px", margin: "8px 0 0", fontWeight: "bold" }}>
+              {showPercent(zoneByFeedback.hidden)}
+            </p>
+          </div>
+        )}
       </div>
       {canZoom && (
         <div className="cadence-zoom-bar">
@@ -321,6 +370,18 @@ export default function CadenceChart({
               strokeDasharray="5 5"
               label="Target: 160"
             />
+            {/* WEB-12: shade the parts of the run where the feedback was hidden */}
+            {hiddenParts.map((part) => (
+              <ReferenceArea
+                key={`hidden-${part.from}`}
+                x1={part.from}
+                x2={part.to}
+                fill="#64748b"
+                fillOpacity={0.16}
+                strokeOpacity={0}
+                ifOverflow="hidden"
+              />
+            ))}
             {drag && drag.from !== drag.to && (
               <ReferenceArea
                 x1={Math.min(drag.from, drag.to)}
@@ -387,6 +448,20 @@ export default function CadenceChart({
           }}
         />
         <span>Target zone (152–168 SPM)</span>
+        {showFeedback && (
+          <>
+            <span
+              style={{
+                width: "18px",
+                height: "12px",
+                marginLeft: "16px",
+                backgroundColor: "#cbd5e1",
+                border: "1px solid #64748b",
+              }}
+            />
+            <span>Feedback hidden</span>
+          </>
+        )}
       </div>
     </section>
   );
