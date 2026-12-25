@@ -48,6 +48,18 @@ function toStepsPerMinute(cadence: unknown, fraction: unknown): number | null {
   return (wholePart + fractionPart) * 2;
 }
 
+// Read feedback_visible from a record: 1 = visible, 0 = hidden, null = not recorded
+function readFeedback(developerFields: unknown, feedbackKey: number | null): number | null {
+  if (feedbackKey === null || typeof developerFields !== "object" || developerFields === null) {
+    return null;
+  }
+  const value = (developerFields as Record<number, unknown>)[feedbackKey];
+  if (value === 0 || value === 1) {
+    return value;
+  }
+  return null;
+}
+
 export function readFitFile(bytes: Uint8Array, runnerId: string): RunData {
   // 1. Check that this really is a FIT file and that it is not broken
   const stream = Stream.fromByteArray(bytes);
@@ -70,6 +82,18 @@ export function readFitFile(bytes: Uint8Array, runnerId: string): RunData {
   const session = messages.sessionMesgs?.[0];
   const profile = messages.userProfileMesgs?.[0];
   const fileId = messages.fileIdMesgs?.[0];
+
+  // WEB-12: our watch app (WCH-13) saves "feedback_visible" on each record
+  // as a developer field (1 = visible, 0 = hidden). Each file gives the field
+  // its own key, so we look it up by name in the field descriptions.
+  let feedbackKey: number | null = null;
+  for (const description of messages.fieldDescriptionMesgs ?? []) {
+    // The SDK adds "key" when it reads the file, but it is not in its types
+    const key = (description as { key?: number }).key;
+    if (description.fieldName === "feedback_visible" && typeof key === "number") {
+      feedbackKey = key;
+    }
+  }
 
   if (records.length === 0 || !session) {
     throw new Error("This file has no run data in it.");
@@ -115,8 +139,7 @@ export function readFitFile(bytes: Uint8Array, runnerId: string): RunData {
       stride_length_m: strideLength,
       vertical_oscillation_cm: verticalOscillation,
       ground_contact_ms: numberOrNull(record.stanceTime),
-      // The watch app does not save this yet (waiting for WCH-13)
-      feedback_visible: null,
+      feedback_visible: readFeedback(record.developerFields, feedbackKey),
     };
     points.push(point);
   }
